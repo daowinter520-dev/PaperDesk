@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><head><meta name="application-name" content="paperdesk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>研报台 · SIA</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/katex.min.css"><link rel="stylesheet" href="/reader.css">
+<script defer src="/markdown-it.umd.min.js"></script><script defer src="/katex.min.js"></script><script defer src="/highlight.min.js"></script><script defer src="/reader.js"></script><script defer src="/app.js"></script></head>
+<body><aside><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none"><path d="M2 8 17 14V33L2 26Z" fill="#68d9b4"/><path d="M34 8 20 14V33L34 26Z" fill="#faf9ef"/><path d="m9 3 9 4 9-4v4l-9 4-9-4z" fill="#68d9b4"/></svg>研报台<span>SIA</span></div>
+<nav><button data-page="home" class="on"><i data-icon="home"></i>工作台</button><button data-page="library"><i data-icon="book"></i>论文库 <small id="nlib"></small></button><button data-page="reports"><i data-icon="file"></i>每日简报</button><button data-page="models"><i data-icon="model"></i>模型与 API</button><button data-page="settings"><i data-icon="gear"></i>自动化设置</button></nav><div class="foot"><span id="dot"></span><b id="health">正在连接</b><div>本机工作空间 · 北京时间</div></div></aside>
+<main><header><div><div class="kicker" id="eyebrow">RESEARCH DESK</div><h1 id="heading">论文工作台</h1></div><div id="clock"></div></header><div id="warning" hidden></div>
+<section id="home" class="screen"><div class="grid"><article class="panel entry"><div class="row"><h2>添加论文</h2><button class="text" type="button" id="home-model" data-page="models">模型与 API</button></div>
+<div class="switch"><button class="on" data-kind="links">链接 / DOI</button><button data-kind="pdf">上传 PDF</button><button data-kind="topic">主题检索</button></div>
+<form id="submit"><div id="links"><textarea name="links" placeholder="粘贴论文链接、arXiv 编号或 DOI，每行一篇&#10;例如：2005.11401v4"></textarea></div>
+<div id="pdf" hidden><label id="drop"><b>点击选择或拖入 PDF</b><span>支持文本型 PDF，合计不超过 30 MiB</span><input type="file" accept="application/pdf,.pdf" multiple name="pdfs"></label></div>
+<div id="topic" hidden><label>研究主题或 arXiv 检索式<input name="topic" placeholder='例如：cat:cs.IR AND all:"retrieval augmented generation"'></label><label class="row">按提交时间选择最新论文<input class="num" type="number" name="count" min="1" max="10" value="3"></label></div>
+<label id="sharebox" class="check" hidden><input name="share" type="checkbox"><span></span></label><div class="row actions"><small id="hint">最多 20 篇，自动跳过已读论文</small><button class="primary" type="submit">开始精读 <i data-icon="arrow"></i></button></div><p class="disclosure">精读会把论文内容交给已配置的模型，可能产生费用。「仅本地」指不投递到微信；已配置的 Zotero 仍会同步。</p></form></article>
+<article class="panel daily"><div class="row"><h2>每日简报</h2><button class="icon" data-page="settings" aria-label="修改日报设置"><i data-icon="gear"></i></button></div><div class="suntime"><strong id="cut">20:00</strong><span>每日截稿</span></div>
+<svg class="land" viewBox="0 0 340 102" preserveAspectRatio="none" aria-hidden="true"><circle cx="262" cy="45" r="33" fill="#f2b47b"/><g id="waves" fill="none" stroke-width="1.1"></g></svg><div class="dailybottom"><div class="row"><span id="num">0 篇待编入</span><b class="badge" id="mode">仅本地</b></div><button class="ghost" data-page="reports">查看简报与投递记录 <i data-icon="arrow"></i></button></div></article></div>
+<article class="panel queue"><div class="row"><h2>精读任务 <small id="njob"></small></h2><button class="text" data-page="library">打开论文库 <i data-icon="arrow"></i></button></div><p id="schedule"></p><div id="jobs"></div></article><div id="recent"></div></section>
+<section id="library" class="screen" hidden><article class="panel"><div class="row"><h2>已通过审查</h2><input id="search" placeholder="搜索标题、年份或编号"></div><div id="list"></div></article></section>
+<section id="reports" class="screen" hidden><article class="panel"><h2>待编入本期</h2><p>只摘录通过审查的内容。没有新论文时不发空报；同一渠道每天最多一期，溢出内容顺延。</p><div id="pending"></div></article><article class="panel"><h2>简报归档</h2><div id="issues"></div></article></section>
+<section id="models" class="screen" hidden>
+<article class="panel model-current"><div class="row"><div><div class="kicker">当前精读模型</div><h2 id="active-model">正在读取…</h2></div><button type="button" class="text" id="check">重新检查环境</button></div><p id="env"></p></article>
+<article class="panel"><div class="row"><h2>模型连接</h2><span id="model-status" class="badge" role="status"></span></div>
+<p id="adapter-note" hidden>当前不是可编辑的单一 OpenCode 配置。为避免覆盖自定义智能体设置，请联系部署者。</p>
+<form id="setup" hidden autocomplete="off">
+<p>精读和审查会把论文内容发送至此服务。请选择可信任、支持工具调用的网关。保存后，排队中和后续的任务将使用新配置。</p>
+<fieldset id="model-fields">
+<label>API 基础地址（Base URL）<input required type="url" name="gateway" autocomplete="off" spellcheck="false" maxlength="1024" placeholder="https://api.example.com/v1"></label>
+<div class="fields"><label>模型 ID<input required name="model" autocomplete="off" spellcheck="false" maxlength="200" placeholder="填写服务商提供的完整模型 ID"></label><label>接口协议<select name="api"><option value="chat">Chat Completions</option><option value="responses">Responses</option></select></label></div>
+<small id="model-route"></small>
+<label>API Key<input type="password" name="key" autocomplete="new-password" spellcheck="false" minlength="8" maxlength="4096" required></label>
+<small id="key-note"></small>
+<details id="model-limits"><summary>高级设置 · 时间、预算与词元上限</summary>
+<div class="fields"><label>单次尝试时限（分钟）<input type="number" name="minutes" min="0.001" step="any" required></label><label>单次尝试估算预算（美元）<input type="number" name="usd" min="0.001" step="any" required></label>
+<label>单次调用词元上限<input type="number" name="call" min="1" required></label><label>单次运行词元上限<input type="number" name="run" min="1" placeholder="留空表示不限"></label><label>每日词元上限<input type="number" name="day" min="1" placeholder="留空表示不限"></label></div><p>预算是内核的估算保护，不是服务商账单上限。实际费用以服务商为准。</p></details>
+<div class="model-actions"><button class="primary" id="save-model" type="submit">保存模型配置</button><button class="ghost" type="button" id="probe-model">测试连接</button><button class="text" type="button" id="reset-model">重新载入</button></div>
+<small>保存和环境检查不会调用模型。测试连接会发送一次简短请求，可能收费，不含论文内容。</small>
+</fieldset><p id="model-message" role="status" hidden></p></form></article></section>
+<section id="settings" class="screen" hidden><article class="panel"><div class="row"><h2>论文精读模型</h2><button class="text" data-page="models">模型与 API <i data-icon="arrow"></i></button></div><small id="settings-model"></small></article>
+<form id="config"><article class="panel"><div class="row"><h2>自动选题</h2><label class="check"><input type="checkbox" name="daily">每天自动检索</label></div><p>开启后将每日按 arXiv 提交时间检索，跳过已读论文并自动调用模型。新结果按下方投递方式处理。</p><label>研究主题<input name="topic" maxlength="300" placeholder="填写英文主题或 arXiv 查询表达式"></label><div class="fields"><label>开始时间（北京时间）<input name="start" type="time" required></label><label>检索篇数（1–10）<input type="number" name="count" min="1" max="10" required></label></div></article>
+<article class="panel"><h2>日报与公众号</h2><div class="fields"><label>截稿时间（北京时间）<input name="cut" type="time" required></label><label>投递方式<select name="mode"><option value="local">仅保存在本地</option><option value="draft">自动上传到公众号草稿箱</option><option value="publish">自动提交公开发表</option></select></label></div>
+<div id="wechat" hidden><p>只使用公众号官方接口。请先确认账号权限、出口 IP 白名单和平台 AI 标识要求。公开发表不等于群发；无权限时建议选择草稿。</p><div class="fields"><label>公众号 AppID<input name="appid" autocomplete="off" placeholder="wx…"></label><label>AppSecret<input type="password" name="secret" autocomplete="new-password"></label></div><label>固定封面 · JPG / PNG，最多 2 MiB<input type="file" name="cover" accept="image/png,image/jpeg"></label><label class="check"><input type="checkbox" name="agree"><span id="agree"></span></label></div>
+<p>切换模式不会把以前的本地内容上传。切回仅本地可暂停未提交的微信任务，恢复原模式后继续。已提交的发表无法撤回。</p>
+<div class="row"><button class="primary" type="submit">保存自动化设置</button><button type="button" id="test" class="text" hidden>测试已保存的凭据</button></div></article></form></section></main>
+<dialog id="reading" aria-label="论文精读"></dialog><dialog id="reader"><div class="row"><h2 id="rt"></h2><button id="close" aria-label="关闭">×</button></div><div id="content"></div></dialog><div id="toast" role="status" hidden></div></body></html>

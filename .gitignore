@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.key
+*.pem
+*.log
+.sia/
+.sia-paper/
+vault/
+kernel/config.json
+kernel/paperdesk/
+kernel/papers/
+*.zip
+.DS_Store

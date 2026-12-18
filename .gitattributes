@@ -1,0 +1,2 @@
+# Keep the bundled plugin and release sources byte-identical across platforms.
+* -text

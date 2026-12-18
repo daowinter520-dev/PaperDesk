@@ -1,0 +1,25 @@
+/* SIA 精读 | 仅作用于当前库的阅读视图。关闭片段即可恢复原样。 */
+.markdown-reading-view .markdown-preview-view {
+  --sia-ink:#146657; --sia-soft:#edf6f1; --sia-rule:#d6e6de;
+  --file-line-width: 760px; --line-height-normal: 1.92; --line-height-tight: 1.45;
+  --h1-size:1.78em; --h2-size:1.36em; --h3-size:1.12em;
+  --h2-color:var(--sia-ink); --bold-color:var(--sia-ink);
+  --link-color:var(--sia-ink); --link-external-color:var(--sia-ink);
+  --table-header-background:var(--sia-soft); --table-border-color:var(--sia-rule);
+  --blockquote-border-color:var(--sia-ink); --blockquote-border-thickness:3px;
+}
+.theme-dark .markdown-reading-view .markdown-preview-view {
+  --sia-ink:#8adbc0; --sia-soft:#1c3531; --sia-rule:#36524c;
+}
+.markdown-reading-view .markdown-preview-view :is(p,li) {line-height:1.92; overflow-wrap:anywhere}
+.markdown-reading-view .markdown-preview-view h1 {line-height:1.35; text-wrap:balance; letter-spacing:-.015em}
+.markdown-reading-view .markdown-preview-view h2 {margin-top:1.8em; padding-bottom:.45em; border-bottom:1px solid var(--sia-rule); line-height:1.5}
+.markdown-reading-view .markdown-preview-view h3 {margin-top:1.45em; line-height:1.55}
+.markdown-reading-view .markdown-preview-view li::marker {color:var(--sia-ink)}
+.markdown-reading-view .markdown-preview-view li + li {margin-top:.35em}
+.markdown-reading-view .markdown-preview-view blockquote {background:var(--sia-soft); padding:.75em 1.1em; border-radius:0 8px 8px 0}
+.markdown-reading-view .markdown-preview-view .callout {border-radius:10px; padding:1em 1.2em}
+.markdown-reading-view .markdown-preview-view .math-block {overflow-x:auto; padding:.9em .8em; background:var(--sia-soft); border-radius:8px; margin:1.15em 0}
+.markdown-reading-view .markdown-preview-view .image-embed:not([width]) img {max-width:100%; height:auto; box-sizing:border-box; border:1px solid var(--sia-rule); border-radius:8px; background:white}
+.markdown-reading-view .markdown-preview-view :is(th,td) {padding:.55em .85em; font-variant-numeric:tabular-nums; line-height:1.6}
+.markdown-reading-view .markdown-preview-view a {text-underline-offset:.2em; overflow-wrap:anywhere}
