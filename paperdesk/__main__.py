@@ -6,6 +6,7 @@ import json
 import os
 import re
 import secrets
+import signal
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -121,6 +122,32 @@ def action(d, path, data):
     return {'ok': True}
 
 
+class LimaServer(ThreadingHTTPServer):
+    """A guest-local signal, not a network endpoint, requests a clean idle stop."""
+    stop_requested = False
+
+    def request_stop(self, *_):
+        self.stop_requested = True
+
+    def service_actions(self):
+        if not self.stop_requested:
+            return
+        self.stop_requested = False
+        # Delivery holds the lock throughout a write. Do not defer a refused
+        # stop: the operator should never get a surprise shutdown later.
+        d = self.desk
+        if not d.lock.acquire(blocking=False):
+            return
+        try:
+            if (any(j['state'] == 'reading' for j in d.state['jobs']) or
+                    any(r['state'] == 'writing' for r in d.state['issues'].values())):
+                return
+            d.stopping = True
+            raise SystemExit(0)
+        finally:
+            d.lock.release()
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -130,6 +157,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header('Content-Type', kind + '; charset=utf-8')
         self.send_header('Content-Length', str(len(body)))
+        if self.path == '/' and isinstance(self.server, LimaServer):
+            self.send_header('X-PaperDesk-Instance', self.server.instance_id)
         self.send_header('Cache-Control', 'no-store')
         self.send_header('Referrer-Policy', 'no-referrer')
         self.send_header('X-Content-Type-Options', 'nosniff')
@@ -167,6 +196,7 @@ class Handler(BaseHTTPRequestHandler):
                 answer = action(self.server.desk, self.path, data)
             else:
                 with self.server.desk.lock:
+                    check(not self.server.desk.stopping, '工作台正在关闭')
                     answer = action(self.server.desk, self.path, data)
             self.send(200, answer)
         except ValueError as exc:
@@ -182,6 +212,7 @@ def main():
     parser.add_argument('--home', type=Path, default=Path.home() / '.sia-paper')
     parser.add_argument('--port', type=int, default=8768)
     parser.add_argument('--link', action='store_true', help='Print private launch URL for this user')
+    parser.add_argument('--lima', action='store_true', help='Enable guest-only idle stop and port identification')
     args = parser.parse_args()
     os.umask(0o077)
     base = args.home.expanduser().resolve() / 'kernel/paperdesk'
@@ -212,7 +243,11 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         raise SystemExit('该工作台已经启动。')
-    server = ThreadingHTTPServer(('127.0.0.1', args.port), Handler)
+    server_type = LimaServer if args.lima else ThreadingHTTPServer
+    server = server_type(('127.0.0.1', args.port), Handler)
+    if args.lima:
+        server.instance_id = secrets.token_hex(16)  # Public nonce, unrelated to the access key.
+        signal.signal(signal.SIGUSR1, server.request_stop)
     if not secret.exists():
         store(secret, secrets.token_hex(32).encode())
     server.key = secret.read_text()
@@ -221,7 +256,8 @@ def main():
     for reading in (True, False):
         threading.Thread(target=server.desk.loop, args=(reading,), daemon=True).start()
     print(f'论文工作台已就绪（127.0.0.1:{server.server_port}）。用 python3 -m paperdesk --link 查看私有入口。', flush=True)
-    server.serve_forever()
+    with server:
+        server.serve_forever()
 
 
 if __name__ == '__main__':

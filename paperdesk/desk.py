@@ -98,6 +98,7 @@ class Desk:
         self.path = self.base / 'state.json'
         self.config = self.home / 'kernel/config.json'
         self.lock = threading.RLock()
+        self.stopping = False
         self.state = papers.read_json(self.path, {'settings': DEFAULTS.copy(), 'jobs': [], 'cards': {},
                                                 'issues': {}, 'scheduled': ''})
         self.settings = self.state['settings']
@@ -207,7 +208,7 @@ class Desk:
     def run_one(self):
         with self.lock:
             job = next((j for j in self.state['jobs'] if j['state'] == 'queued' and j.get('next', 0) <= time.time()), None)
-            if not job or self.health:
+            if self.stopping or not job or self.health:
                 return
             job.update(state='reading', message='')
             self.save()
@@ -263,6 +264,8 @@ class Desk:
 
     def tick(self, now):
         with self.lock:
+            if self.stopping:
+                return
             s = self.settings
             day, clock = now.date().isoformat(), now.strftime('%H:%M')
             if not self.health and s['daily'] and clock >= s['start'] and self.state['scheduled'] < day:
