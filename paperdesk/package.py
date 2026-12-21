@@ -16,11 +16,11 @@ FILES = ('paperdesk/static/edition.js', 'paperdesk/static/edition.css', 'tests/t
          'bin/sia', 'kernel/windows_memory.cs', 'kernel/keeper_policy.md', 'kernel/paper_template.md',
          'paperdesk/background.cmd', 'paperdesk/paperdesk.service', 'paperdesk/static/app.js',
          'paperdesk/static/preview.js', 'paperdesk/static/preview.css', 'tests/test_preview.py',
-         'paperdesk/static/wechat.js', 'tests/test_wechat_center.py', 'tests/test_cover.py',
+         'paperdesk/static/wechat.js', 'docs/paper-summary-skill.md', 'tests/test_wechat_center.py', 'tests/test_cover.py',
          'paperdesk/static/reader.js', 'paperdesk/static/reader.css', 'paperdesk/SIA-Reading.css',
          'paperdesk/static/index.html', 'paperdesk/static/style.css', 'tests/__init__.py',
          'tests/test_reader.js', 'tests/test_opencode_limits.py', 'tests/test_papers.py', 'tests/test_papers_runtime.py', 'tests/test_paper_recovery.py',
-         'tests/test_brief.py', 'tests/test_paper_p1.py', 'tests/test_paperdesk.py')
+         'tests/test_brief.py', 'tests/test_paper_p1.py', 'tests/test_paperdesk.py', 'tests/test_paper_summary_skill.py')
 
 
 # Never ship arbitrary local helper scripts, including private configuration in .py files.
@@ -30,7 +30,7 @@ MODULES = {
         desks experiment_budget experiment_cli experiment_delivery experiment_report experiment_runtime
         experiments fake_agent filelock gates github_channel keeper kernel_approval kernel_flow kernel_line
         kernel_summary kernels launcher limits login_check merge order_drafts own_commands ownership paper_cli
-        paper_figures paper_reading paper_recovery paper_sources papers parallel picking plan_usage project_queues projects
+        paper_figures paper_reading paper_recovery paper_sources paper_summary_skill papers parallel picking plan_usage project_queues projects
         publish query records roundtrip_check seats self_check supervisor survivors triage version_flow versions
         workflow_host zone_copy''',
     'paperdesk': '__init__ __main__ brief check cover desk edition figures model_config outbox package report service task_chat wechat wechat_center worker',

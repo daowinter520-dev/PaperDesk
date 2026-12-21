@@ -97,8 +97,7 @@ def issue_view(d, data, day):
 
     fields = wechat.article_fields(r, local=d.base)
     answer = {'title': fields['title'], 'html': fields['content'], 'digest': fields['digest'],
-              'fixed': fixed, 'day': day, 'state': r.get('state', ''),
-              'draft_id': r.get('draft_id', ''), 'account': d.settings['account_name'] or 'PaperDesk'}
+              'fixed': fixed, 'day': day, 'state': r.get('state', ''), 'account': d.settings['account_name'] or 'PaperDesk'}
     if rebuild:
         answer['rebuild'] = info
     try:

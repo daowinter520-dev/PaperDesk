@@ -13,6 +13,7 @@ import time
 from kernel import papers, paper_reading
 from .desk import CST, check, store, write
 from . import report
+from kernel import paper_summary_skill
 
 STATIC = Path(__file__).with_name('static')
 SCRIPTS = ('vendor/markdown-it.umd.min.js', 'vendor/katex.min.js', 'reader.js', 'edition.js')
@@ -96,7 +97,10 @@ def card(row, num, config=None):
     title = escape(row['title'])
     alt = escape(row['original']) if row['original'] != row['title'] else ''
     meta = ' · '.join(filter(None, (alt, escape(str(row['authors'])))))
-    labels = {'速读': '一句话理解', '方法': '关键方法', '实验': '实验结果', '边界': '解读边界'}
+    labels = {'速读': paper_summary_skill.DAILY_SECTION_LABELS['速读'],
+              '方法': paper_summary_skill.DAILY_SECTION_LABELS['方法'],
+              '实验': paper_summary_skill.DAILY_SECTION_LABELS['实验'],
+              '边界': paper_summary_skill.DAILY_SECTION_LABELS['边界']}
     highlights = ''.join(f'<div class="line l{i}"><b>{label}</b><span class="math">{paragraph(row, key)}</span></div>'
                          for i, (key, label) in enumerate(labels.items())
                          if key in config['sections'] and key in row['lines'])
@@ -136,19 +140,33 @@ def document(day, rows, config=None):
     total = len(rows)
     count = sum(len(r['assets']) for r in rows)
     missed = sum(r['omitted'] for r in rows)
+    research_rows = report.research_map(rows)
     warning = f' · {missed} 张图未嵌入' if missed else ''
     weekday = '一二三四五六日'[date.fromisoformat(day).weekday()]
     data = json.dumps(notes, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+    research_markup = ''
+    if total > 1:
+        research_markup = ('<section class="research-map"><div class="index">RESEARCH MAP</div>'
+                           '<h2>今日研究地图</h2>'
+                           '<p>不把不同数据集、指标或任务强行排成排行榜，先逐篇看清问题、方案和证据。</p>'
+                           '<div class="research-map-grid">' + ''.join(
+            f'<article><h3><a href="#p{i:02}">{i:02}　{escape(row["title"])}</a></h3>'
+            f'<p><b>问题</b>{escape(row["problem"])}</p>'
+            f'<p><b>方案</b>{escape(row["method"])}</p>'
+            f'<p><b>证据</b>{escape(row["evidence"])}</p></article>'
+            for i, row in enumerate(research_rows, 1)) + '</div></section>')
     return f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><title>{day} · 每日精读 | PaperDesk</title><style>{css}</style></head>
 <body><main id="top"><header><div class="mast"><b>PaperDesk</b> / READING JOURNAL <time>{day}　星期{weekday}</time></div>
  <h1>{escape(config['title'])}<span>。</span></h1><p class="stats">{total} 篇论文　/　{count} 张原图　/　离线阅读{warning}</p>
  {('<p class="report-intro">' + escape(config['intro']).replace(chr(10), '<br>') + '</p>') if config['intro'] else ''}
+  <p class="reading-order">{escape(report.research_map_intro(total))}</p>
+  {research_markup}
 <nav>{''.join(nav)}</nav><a class="jump" href="#compare">{'跨论文对照' if total > 1 else '要点速查'} ↓</a></header>
 <div class="tools"><input type="search" id="filter" aria-label="搜索标题、作者或正文" placeholder="搜索标题、作者或正文"><span id="matches" aria-live="polite"></span><button id="all">展开全部</button></div>
 <p id="empty" hidden>没有找到匹配的论文，请换个关键词。</p>{''.join(cards)}
 <section id="compare"><div class="index">READING MATRIX</div><h2>{'跨论文对照' if total > 1 else '要点速查'}</h2>
-<p>按研究问题、方法和证据对照阅读。不同数据集与评价标准下的数字不宜直接排名。</p>
+<p>按研究问题、旧方法瓶颈、核心机制、实验支持和适用边界对照阅读。不同数据集与评价标准下的数字不宜直接排名。</p>
 <div class="scroll"><table><thead><tr><th>论文</th>{''.join(f'<th>{escape(labels[k])}</th>' for k in config['sections'])}</tr></thead><tbody>{''.join(compare)}</tbody></table></div><a href="#top">返回目录 ↑</a></section>
  <footer>{(escape(config['outro']).replace(chr(10), '<br>') + '<br>') if config['outro'] else ''}基于本地精读笔记整理，未独立复现实验。文内原图与公式支持离线阅读，外部来源需联网。<br>本文件包含精读全文，分享前请核对内容和授权范围。</footer></main>
 <dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog><script type="application/json" id="notes">{data}</script>
