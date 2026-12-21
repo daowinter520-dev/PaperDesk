@@ -106,6 +106,8 @@ def pause_summary(records, recorded):
         if row['strategy'] != 'resident':
             continue
         other = keyed[(row['pair_id'], 'snapshot')]
+        if any(r.get('status') != 'success' or r.get('cleanup_complete') is not True for r in (row, other)):
+            raise ValueError('暂停配对包含失败或未清理记录')
         for field in ('pair_id', 'wait_s', 'seed'):
             if row[field] != other[field]:
                 raise ValueError('暂停配对条件不一致：' + field)
@@ -127,6 +129,11 @@ def pause_summary(records, recorded):
             means = sorted(S.mean(rng.choices(nums, k=len(nums))) for _ in range(2000))
             bounds = [means[49], means[1949]] if len(nums) >= 3 else None
             computed[metric + '_mean'], computed[metric + '_median'] = S.mean(nums), S.median(nums)
+            ordered = sorted(nums)
+            position = (len(ordered) - 1) * .95
+            low, high = math.floor(position), math.ceil(position)
+            computed[metric + '_p95'] = ordered[low] if low == high else ordered[low] + (ordered[high] - ordered[low]) * (position - low)
+            computed[metric + '_max'] = max(ordered)
             computed[metric + '_mean_ci95'] = bounds
             for suffix in ('mean', 'median'):
                 equal(source[metric + '_' + suffix], computed[metric + '_' + suffix], metric + '/' + suffix)
@@ -141,6 +148,30 @@ def pause_summary(records, recorded):
                     raise ValueError('置信区间必须有两个端点')
         result.append(computed)
     return result
+
+
+def pause_acceptance(protocol, plan, manifest, records, summary, baseline):
+    if protocol != 'cairn-pause-v2':
+        return {'status': 'passed', 'protocol': protocol}
+    errors = []
+    expected = {(wait, block, strategy) for wait in (8.0, 9.0, 10.0) for block in range(20)
+                for strategy in ('resident', 'snapshot', 'parallel')}
+    actual = {(number(r['wait_s']), r.get('block'), r.get('strategy')) for r in records}
+    if len(records) != 180 or actual != expected:
+        errors.append('矩阵不是180条、60个配对、每格20条')
+    if manifest.get('status') != 'passed' or any(r.get('status') != 'success' or r.get('cleanup_complete') is not True for r in records):
+        errors.append('正式批次存在失败或未完成清理')
+    if baseline.get('process_read_errors', 0) != 0:
+        errors.append('baseline process_read_errors 不为0')
+    for row in summary:
+        if row['successful_pairs'] != 20:
+            errors.append(f"{row['wait_s']:g}s 有效配对不是20")
+        if row['a_delay_s_mean'] > 5 or row['a_delay_s_p95'] > 6 or row['a_delay_s_max'] > 8:
+            errors.append(f"{row['wait_s']:g}s A延迟门槛失败")
+        if row['b_gain_s_mean'] <= 0 or row['sum_gain_s_mean'] < 5 or row['makespan_gain_s_mean'] < 1:
+            errors.append(f"{row['wait_s']:g}s 收益门槛失败")
+    return {'status': 'passed' if not errors else 'blocked', 'protocol': protocol, 'errors': errors,
+            'planned_measurements': 180, 'successful_pairs': sum(r['successful_pairs'] for r in summary)}
 
 
 def baseline(manifest, supplied):
@@ -161,6 +192,8 @@ def baseline(manifest, supplied):
             equal(stats[key], value, 'baseline/' + name + '/' + key)
     if supplied['status'] != 'passed':
         raise ValueError('基线分析未通过')
+    if supplied.get('process_read_errors', 0) != 0:
+        raise ValueError('基线存在 process_read_errors，不能用于收益计算')
     return supplied
 
 
@@ -186,6 +219,7 @@ def build(attempt, jobs, read_artifact):
     cal = calibration({mode: records('capability.calibrate-' + mode) for mode in ('off', '1s', '200ms')},
                       stages['capability.calibration-report']['result'])
     main = obj('pause.main', 'batch/manifest.json')
+    plan = obj('pause.main', 'batch/plan.json')
     analyzed = obj('pause.analyze', 'analysis-input/manifest.json')
     if main != analyzed:
         raise ValueError('暂停分析副本与正式批次不一致')
@@ -196,8 +230,13 @@ def build(attempt, jobs, read_artifact):
     tolerance = attempt['experiment']['thresholds']['pause']['baseline_non_file_tolerance_mib']
     for checked in (baselines, calibration_baselines):
         equal(checked['tolerance_mib'], tolerance, '原验收基线容差')
+    protocol = plan.get('research_protocol', 'cairn-v1')
+    acceptance = pause_acceptance(protocol, plan, main, records('pause.main'), pause, baselines)
+    if acceptance['status'] != 'passed':
+        raise ValueError('暂停协议冻结门槛未通过：' + '；'.join(acceptance['errors']))
     facts = {'schema': 1, 'attempt': attempt['id'], 'capability': cap_summary, 'wrapper': wrapper_summary,
              'calibration': cal, 'pause': pause, 'baseline': baselines, 'calibration_baseline': calibration_baselines,
+             'protocol': protocol, 'acceptance': acceptance,
              'counts': {'capability_measurements': len(cap), 'capability_successes': sum(r['status'] == 'success' for r in cap),
                         'capability_warmups': sum(p.endswith('/warmup.json') for p in stages['capability.main']['artifacts']),
                         'wrapper_measurements': len(wrapper), 'pause_measurements': len(main['records']),
@@ -218,6 +257,7 @@ def fmt(value, digits=3):
 def render(facts):
     c = facts['counts']
     lines = ['# Cairn 实验报告（SIA 自动核验版）', '',
+        f'暂停协议：{facts.get("protocol", "cairn-v1")}；冻结门控：{facts.get("acceptance", {}).get("status", "passed")}。',
         '数值由宿主从有哈希收据的原始记录重新计算；未导入项目分析代码。全部研究结论仅适用于本批固定回放与部署。', '',
         f'能力组：{c["capability_measurements"]} 次测量，{c["capability_successes"]} 次成功，{c["capability_warmups"]} 次独立预热；封装对比 {c["wrapper_measurements"]} 次。',
         f'暂停组：{c["pause_measurements"]} 次测量，{c["pause_pairs"]} 个有效配对；原始基线容差检查通过。', '',

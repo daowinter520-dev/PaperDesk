@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-16",
+  "attempt": "a-0001",
+  "status": "waiting",
+  "formal_experiments_passed": false,
+  "formal_measurements": {
+    "capability": {
+      "measured": 180,
+      "successful": 180,
+      "warmups": 90
+    },
+    "pause": {
+      "measured": 120,
+      "successful": 120,
+      "valid_pairs": "pending pause.analyze"
+    }
+  },
+  "spent_cny": "35.37448728",
+  "budget_cny": "50",
+  "reservations": {},
+  "current_digest": "18c1d3a47d22277617afe577ba7dc50424543fccd3b1c55e9a51960be8936091",
+  "verified_artifact_files": 9828,
+  "acceptance_error": "",
+  "pending": [
+    "pause.analyze",
+    "current four-file JUnit unit-tests receipt",
+    "final REPORT and independent review"
+  ],
+  "current_question": 10,
+  "blocker": "model gateway rejected existing credentials: Invalid token after three calls",
+  "checks": {
+    "targeted": {
+      "tests": 49,
+      "passed": true
+    },
+    "sia": {
+      "tests": 17,
+      "passed": true
+    }
+  },
+  "full_kernel_suite": "not claimed passed",
+  "latest_environment": {
+    "platform": "linux",
+    "cpu_count": 20,
+    "observed_at": "2026-12-16T07:51:14.846540+00:00",
+    "memory": {
+      "MemTotal": 8161947648,
+      "MemAvailable": 7246745600,
+      "SwapTotal": 2147483648,
+      "SwapFree": 2147483648
+    },
+    "kvm_present": true,
+    "node": {
+      "ok": true,
+      "vms_total": 0,
+      "fenced": false,
+      "jail": true
+    },
+    "windows_available_mib": 1543.05859375,
+    "windows_memory_source": "GlobalMemoryStatusEx",
+    "windows_observed_at": "2026-12-16T07:51:14.8515964Z",
+    "ready": false,
+    "reason": "Windows 可用内存不足3 GiB；请释放内存后续做"
+  }
+}

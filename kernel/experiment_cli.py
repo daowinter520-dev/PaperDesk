@@ -154,7 +154,9 @@ def configure(args):
     raw.setdefault("decision_maker", {"kind": "cli"})
     raw["experiment"] = settings
     if isinstance(raw.get("opencode"), dict):
-        raw["opencode"]["limits"]["per_call"] = max(raw["opencode"]["limits"]["per_call"], 16_000_000)
+        caps = raw["opencode"]["limits"]
+        if caps["per_call"] is not None:
+            caps["per_call"] = max(caps["per_call"], 16_000_000)
         raw.setdefault("plan_limits", {}).setdefault("opencode", {}).setdefault("per_attempt_calls", 512)
     E.write(path, raw)
     return 0, "实验配置已保存；预算人民币 " + str(args.budget_cny) + " 元。模型凭据沿用原受保护文件。"

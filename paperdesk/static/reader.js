@@ -34,7 +34,7 @@ const Reading = (() => {
   md.renderer.rules.tex=(ts,i)=>ts[i].block?'<span class="equation">'+formula(ts[i].content,true)+'</span>':formula(ts[i].content,false);
   md.renderer.rules.link_open=(ts,i)=>{
    const u=ts[i].attrGet('href')||'';
-   if(u===`../originals/${r.slug}.pdf`)return '<a class="local-original" href="#local-pdf">';
+   if(u.replace(/#page=[1-9]\d{0,4}$/,'')===`../originals/${r.slug}.pdf`)return '<a class="local-original" href="#local-pdf">';
    return /^https?:\/\//i.test(u)?`<a href="${escape(u)}" target="_blank" rel="noopener noreferrer">`:'<a>';
   };
   md.renderer.rules.image=(ts,i)=>{
@@ -54,6 +54,9 @@ const Reading = (() => {
     for(let j=i+1;j<tokens.length&&tokens[j].type!=='table_close';j++){
      if(tokens[j].type==='tr_open')rows.push([]);
      if(tokens[j].type==='inline')rows.at(-1).push([tokens[j-1],tokens[j].content.replace(/\*\*/g,'').trim()]);
+    }
+    for(const row of rows.slice(1))for(const [cell,value] of row){
+     if(/^[-+−]?\d+(?:[.,]\d+)*(?:\s*±\s*\d+(?:\.\d+)?)?%?$/.test(value)&&!cell.attrGet('style'))cell.attrSet('class','numeric');
     }
     if(rows.length>2&&rows.every(row=>row.length===2)&&/EM\b|准确率|召回率|Accuracy|F1|%/i.test(rows[0][1][1])){
      const cells=rows.slice(1).map(row=>row[1]);
@@ -78,28 +81,49 @@ const Reading = (() => {
   md.renderer.rules.calltitle=(ts,i)=>`<b>${escape(ts[i].content)}</b>`;
   const body=md.renderer.render(tokens,md.options,{});
   const refs=Object.entries(r.links||{}).filter(([,u])=>/^https?:\/\//i.test(u)).map(([label,u])=>`<a href="${escape(u)}" target="_blank" rel="noreferrer">${escape(label)} ↗</a>`).join('');
-  return {images,html:`<div class="readbar"><b>SIA　/　论文精读</b>${refs}<button data-op="minus" aria-label="减小字号">A−</button><button data-op="plus" aria-label="增大字号">A+</button><button data-op="theme">夜间</button><button data-op="print">打印</button><button data-op="save">导出 HTML</button><button data-op="close" aria-label="关闭精读">×</button><div class="readprogress"></div></div><div class="pagespread"><div class="outline"><small>本篇目录</small>${toc.join('')}</div><article class="manuscript"><div class="folio">RESEARCH NOTES　 /　 ${escape(String(r.year||'SIA'))}</div>${body}<footer>论文精读　 /　 SIA</footer></article></div><dialog class="lightbox"><button aria-label="关闭图片">关闭 ×</button><img alt=""></dialog>`};
+  return {images,body,html:`<div class="readbar"><b>SIA　/　论文精读</b>${refs}
+   <select aria-label="阅读布局" data-layout><option value="normal">标准</option><option value="focus">专注</option><option value="wide">宽读</option></select>
+   <button data-op="minus" aria-label="减小字号">A−</button><button data-op="plus" aria-label="增大字号">A+</button><button data-op="theme">夜间</button><button data-op="print">打印</button><button data-op="save">导出 HTML</button><button data-op="close" aria-label="关闭精读">×</button>
+   <select aria-label="本篇目录" data-chapters></select><div class="readprogress"></div></div>
+   <div class="pagespread"><div class="outline"><small>本篇目录</small>${toc.join('')}</div><article class="manuscript"><div class="folio">RESEARCH NOTES　 /　 ${escape(String(r.year||'SIA'))}</div>${body}<footer>论文精读　 /　 SIA</footer></article></div><dialog class="lightbox"><button aria-label="关闭图片">关闭 ×</button><img alt=""></dialog>`};
  }
  function boot(root,actions={}){
   const find=q=>root.querySelector(q), list=q=>[...root.querySelectorAll(q)];
   const heads=list('.manuscript h2[id]'), toc=list('.outline a'), light=find('.lightbox');
-  let size=18;
+  const layout=find('[data-layout]'), chapters=find('[data-chapters]');
+  layout.value=root.dataset.layout||'normal';
+  layout.onchange=()=>{
+   const at=heads[chapters.selectedIndex], top=at?.getBoundingClientRect().top;
+   root.dataset.layout=layout.value;
+   if(at&&root.scrollTop>0)root.scrollTop+=at.getBoundingClientRect().top-top;
+   progress();
+  };
+  chapters.replaceChildren(...heads.map((h,i)=>new Option(`${i+1} · ${h.textContent}`,String(i))));
+  chapters.hidden=!heads.length;
+  chapters.onchange=()=>heads[chapters.selectedIndex]?.scrollIntoView({block:'start'});
+  let zoomTrigger=null;
+  let size=parseInt(root.style.getPropertyValue('--read-size'),10)||18;
   function progress(){
    const end=root.scrollHeight-root.clientHeight;
    find('.readprogress').style.width=(end>0?Math.min(100,root.scrollTop/end*100):100)+'%';
    let n=0;
    heads.forEach((h,i)=>{if(h.getBoundingClientRect().top<root.clientHeight*.3)n=i});
    if(root.scrollTop>=end-2)n=heads.length-1;
+   if(heads.length&&chapters.selectedIndex!==n)chapters.selectedIndex=n;
    toc.forEach((link,i)=>link.classList.toggle('reading',i===n));
   }
   toc.forEach((a,i)=>a.onclick=e=>{e.preventDefault();heads[i].scrollIntoView({block:'start'})});
-  list('[data-zoom]').forEach(b=>b.onclick=()=>{const im=b.querySelector('img');if(!im?.src)return;const big=light.querySelector('img');big.src=im.src;big.alt=im.alt;light.showModal()});
+  list('[data-zoom]').forEach(b=>b.onclick=()=>{const im=b.querySelector('img');if(!im?.src)return;zoomTrigger=b;const big=light.querySelector('img');big.src=im.src;big.alt=im.alt;light.showModal()});
   light.onclick=()=>light.close();
+  light.onclose=()=>{zoomTrigger?.focus();zoomTrigger=null};
   list('.local-original').forEach(a=>a.onclick=e=>{e.preventDefault();actions.pdf?.()});
   const ops={minus:()=>scale(-1),plus:()=>scale(1),theme:()=>{find('[data-op=theme]').textContent=root.classList.toggle('night')?'日间':'夜间'},print:()=>window.print(),...actions};
   function scale(delta){size=Math.max(14,Math.min(24,size+delta));root.style.setProperty('--read-size',size+'px');progress()}
   list('[data-op]').forEach(b=>{b.onclick=ops[b.dataset.op]});
-  root.onscroll=progress;list('img').forEach(im=>im.onload=progress);progress();
+  // The workbench reuses the same dialog for every paper.
+  root.oncancel=actions.close?e=>{e.preventDefault();actions.close()}:null;
+  root.onscroll=()=>{progress();actions.scroll?.(root.scrollTop)};
+  list('img').forEach(im=>im.onload=progress);progress();
  }
  function portable(html,css,title){
   const safe=title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');

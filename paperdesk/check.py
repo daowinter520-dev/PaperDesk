@@ -9,9 +9,11 @@ def check():
     if sys.platform != 'linux' or sys.version_info < (3, 10):
         raise ValueError('需要 Linux / WSL 和 Python 3.10 或更高版本。')
     from kernel import launcher
+    from .cover import render
     launcher.verify_plugin_copy()
     if not all(shutil.which(x) for x in ('bwrap', 'pdftotext', 'pdftoppm')):
         raise ValueError('请在 Ubuntu 中安装 bubblewrap 和 poppler-utils。')
+    render([{'title': '封面渲染检查'}])
     binary = shutil.which('opencode')
     if not binary or not binary.startswith('/usr/'):
         raise ValueError('请将 Linux 版 OpenCode 或其符号链接安装到 /usr/local/bin/opencode。')
@@ -36,4 +38,4 @@ if __name__ == '__main__':
         check()
     except Exception as exc:
         sys.exit('检查未通过：' + str(exc))
-    print('检查通过：Python、SIA 插件、PDF 工具和沙箱内的 OpenCode 可用。未访问模型或微信。')
+    print('检查通过：Python、SIA 插件、封面生成、PDF 工具和沙箱内的 OpenCode 可用。未访问模型或微信。')

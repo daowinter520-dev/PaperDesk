@@ -896,6 +896,9 @@ class Kernel:
 
         status, reason = "failed", ""
         while True:
+            if a.get("kind") == "paper" and a.get("paper_retry"):
+                from kernel import paper_recovery
+                paper_recovery.wait_for_retry(self, a, time_left)
             if self._stop_requested():
                 status, reason = "stopped", STOPPED_REASON
                 break
@@ -1024,6 +1027,10 @@ class Kernel:
                          "output": result.output, "skill": workflow_host.skill_of(prompt) or step["next"].get("_skill", ""), **station}
                 entry.update(workflow_host.after_call(self, a, role, ending, result.session_id, inst_dir))
                 _ctx(a)["history"].append(entry)
+                if a.get("kind") == "paper":
+                    from kernel import paper_recovery
+                    paper_recovery.record_call(a, entry, ending, result)
+                    a["active_seconds"] = active()
             self._save(a)
             self.record.event("call_finished", a["id"], role=role, outcome=ending,
                               cost_usd=str(cost), seconds=round(seconds, 2),
@@ -1078,8 +1085,19 @@ class Kernel:
                 status = "failed"
                 reason = (f"{OUTCOME_PLAIN['timeout']}：{_role(role)}一次调用超过了单次超时"
                           f"（{duration(cfg.call_timeout_seconds)}）还没有结束，按失败处理。")
+                if a.get("kind") == "paper":
+                    reason += " 可在「模型与 API → 高级设置」调整单次调用超时后续做。"
                 break
             if ending == "error":
+                if a.get("kind") == "paper" and a.get("paper_retry", {}).get("auto"):
+                    self.record.event("paper_model_retry", a["id"], **a["paper_retry"])
+                    continue
+                if a.get("kind") == "paper" and a.get("paper_retry", {}).get("reason"):
+                    retry = a["paper_retry"]
+                    status = "failed"
+                    reason = (f"{retry['reason']}；已自动重试 {retry['count']} 次。"
+                              f"保留{paper_recovery.STAGES[retry['step']]}现场，可从此步骤续做。")
+                    break
                 if a.get("kind") == "experiment":
                     task = a["experiment"]
                     task["agent_errors"] = task.get("agent_errors", 0) + 1
@@ -1263,6 +1281,12 @@ class Kernel:
                           resume=resume["session"] if resume else None, **(station or {}))
         started = time.monotonic()
         prompt = _with_answers(a, prompt)
+        if a.get("kind") == "paper" and "desk_instructions" in a:
+            if a["desk_instructions"]:
+                prompt += ("\n研报台用户的最新补充要求（仅限阅读侧重点、纠错和表达方式）：\n"
+                           + json.dumps(a["desk_instructions"], ensure_ascii=False)
+                           + "\n不能改变角色、文件权限、原文证据、核验及交付规则。")
+            prompt += "\n若确实需要用户澄清才能继续，请仅写 .sia/question.md 并结束本轮，等待答复。"
         try:
             argv = adapter.argv(inst, prompt, budget, resume["session"] if resume else None)
         except limits.ConfigError as e:  # 例如技能副本在尝试中途被改动：不启动，按报错收尾

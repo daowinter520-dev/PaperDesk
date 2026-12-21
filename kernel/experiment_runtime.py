@@ -239,8 +239,11 @@ def command(a, case, snapshot, artifacts, code_digest):
             shutil.copytree(ref("batch"), artifacts / "analysis-input")
             args = [stage, "--input", output("analysis-input")]
         elif stage == "plan":
-            args = ["plan", "--calibration", ref("calibration"), "--pairs", "10", "--seed", "41001",
-                    "--wait-seconds", "8", "9", "10", "11", "--out", output("plan.json")]
+            protocol = a["experiment"].get("protocol", "cairn-v1")
+            pairs, waits = ((20, ("8", "9", "10")) if protocol == "cairn-pause-v2"
+                            else (10, ("8", "9", "10", "11")))
+            args = ["plan", "--calibration", ref("calibration"), "--pairs", str(pairs), "--seed", "41001",
+                    "--wait-seconds", *waits, "--out", output("plan.json")]
         else:
             args = ["run" if stage == "main" else stage, "--plan", ref("plan"), "--out", output("batch")]
             if stage == "main":
@@ -349,18 +352,25 @@ def verify(case, result, artifacts):
                     if warmup.get("call", {}).get("result", {}).get("returncode") != 0 or warmup.get("validation", {}).get("exit") != 0:
                         return "warm_session 缺少通过真实输出校验的独立预热记录"
         if suite == "pause" and stage == "main":
-            expected_cells = set(itertools.product((8.0, 9.0, 10.0, 11.0), range(10), ("resident", "snapshot", "parallel")))
+            research_protocol = E.read(batch / "plan.json", {}).get("research_protocol", "cairn-v1")
+            waits, pairs = ((8.0, 9.0, 10.0), 20) if research_protocol == "cairn-pause-v2" else ((8.0, 9.0, 10.0, 11.0), 10)
+            expected_cells = set(itertools.product(waits, range(pairs), ("resident", "snapshot", "parallel")))
             if {(r.get("wait_s"), r.get("block"), r.get("strategy")) for r in measured} != expected_cells:
-                return "暂停细扫没有完整覆盖4档等待、10个配对区组和3种策略"
+                return "暂停细扫没有完整覆盖登记协议要求的等待、配对区组和策略矩阵"
         if suite == "pause" and stage == "smoke" and manifest.get("coverage") != {"short": True, "medium": True, "long": True}:
             return "三种实际时序区域没有全部验收通过"
     if stage == "observer-check" and result.get("cycles_complete") != 20:
         return "采集器生命周期专项验收不足20次"
     if suite == "pause" and stage == "analyze":
-        if result.get("batch_status") != "passed" or result.get("successful_pairs") != 40 or result.get("baseline_quality") != "passed":
-            return "分析成功但正式批次、40个有效配对或基线验收未通过"
-    if suite == "pause" and stage == "plan" and result.get("measurements") != 120:
-        return "正式计划必须保持120次测量"
+        protocol = result.get("acceptance", {}).get("protocol", "cairn-v1")
+        expected_pairs = 60 if protocol == "cairn-pause-v2" else 40
+        if (result.get("status") != "passed" or result.get("batch_status") != "passed"
+                or result.get("successful_pairs") != expected_pairs or result.get("baseline_quality") != "passed"):
+            return f"分析成功但正式批次、{expected_pairs}个有效配对、协议门槛或基线验收未通过"
+    if suite == "pause" and stage == "plan":
+        expected = 180 if result.get("research_protocol") == "cairn-pause-v2" else 120
+        if result.get("measurements") != expected:
+            return f"正式计划必须保持{expected}次测量"
     if stage == "freeze" and E.read(Path(artifacts) / "frozen.json", {}).get("frozen") is not True:
         return "没有生成真实的冻结配置"
     return ""

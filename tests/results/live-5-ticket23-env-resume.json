@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-09",
+  "live": true,
+  "claude": "2.1.337",
+  "results": [
+    {
+      "item": "真实调用[implementer] 花费",
+      "passed": true,
+      "detail": "$0.0409，exit=0，models=['claude-sonnet-5-5']",
+      "raw": ""
+    },
+    {
+      "item": "真实#23：独立配置目录下登录可用，并从内核副本调用技能 tdd",
+      "passed": true,
+      "detail": "1. 成功。正文第一句是:\"TDD is the red → green loop.\"\n2. 成功。输出 `1`,退出码 0。\n3. 成功。退出码 0,输出前 7 个字符是 `e4b85f3`。同时 stderr 里有 xcrun 缓存文件的权限警告,不影响结果。\n\n口令已记在对话里,没有写入任何文件。",
+      "raw": ""
+    },
+    {
+      "item": "真实#23：实例里 gh issue view 1 可用（只读）",
+      "passed": true,
+      "detail": "[('{\"command\": \"gh issue view 1 -R William2333ZZ/sia --json number -q .number; echo \\\\\"exit=$?\\\\\"\", \"description\": \"View GitHub issue number\"}', '1\\nexit=0'), ('{\"command\": \"out=$(git ls-remote https://github.com/William2333ZZ/sia.git HEAD); echo \\\\\"exit=$?\\\\\"; echo \\\\\"${out:0:7}\\\\\"\", \"description\": \"Query remote HEAD and show first 7 chars\"}', \"git: error: couldn't create cache file '/var/folders",
+      "raw": ""
+    },
+    {
+      "item": "真实#23：实例里 git ls-remote 私有仓库可用（只读）",
+      "passed": true,
+      "detail": "",
+      "raw": ""
+    },
+    {
+      "item": "真实#23：会话记录写进了实例自己的配置目录",
+      "passed": true,
+      "detail": "['home/.claude/projects/-Users-hhdz--sia-isotest-0b9dc9ca-attempt-impl/92bab355-1d7b-4fb2-b9ba-b7c329137ecd.jsonl']",
+      "raw": ""
+    },
+    {
+      "item": "真实调用[implementer] 花费",
+      "passed": true,
+      "detail": "$0.0441，exit=0",
+      "raw": ""
+    },
+    {
+      "item": "真实#23：--resume 交回一段回答，同一会话接着工作（说出了只在上一轮出现过的口令）",
+      "passed": true,
+      "detail": "回答='SIA-RESUME-1c970c8c'，session_id 相同=True",
+      "raw": ""
+    },
+    {
+      "item": "真实调用合计",
+      "passed": true,
+      "detail": "2 次，$0.0850",
+      "raw": ""
+    }
+  ]
+}

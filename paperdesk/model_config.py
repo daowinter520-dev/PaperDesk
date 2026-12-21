@@ -14,7 +14,7 @@ from kernel.supervisor import Kernel
 from .desk import check, store, uid, write
 
 
-DEFAULTS = dict(gateway='', model='', api='chat', minutes=30, usd=5, call=300000,
+DEFAULTS = dict(gateway='', model='', api='chat', minutes=None, callMinutes=limits.DEFAULT_CALL_TIMEOUT_SECONDS / 60, usd=None, call=None,
                 run=2000000, day=5000000, hasKey=False, editable=True, revision='new')
 
 
@@ -47,7 +47,8 @@ def load(d):
         address = gateway(m.get('base_url') or '')
     except ValueError:
         address = ''  # Never echo credentials in malformed legacy URLs.
-    info = dict(editable=True, revision=hashlib.sha256(raw).hexdigest(), gateway=address,
+    timeout = limits.call_timeout(cfg, True)
+    info = dict(callMinutes=timeout / 60 if math.isfinite(timeout) else None, editable=True, revision=hashlib.sha256(raw).hexdigest(), gateway=address,
                 model=m.get('model',''), api=m.get('api','responses'), hasKey=bool(m.get('key_file') and address),
                 minutes=budget.get('per_attempt_minutes'), usd=budget.get('per_attempt_usd'),
                 call=caps.get('per_call'), run=caps.get('per_run'), day=caps.get('per_day'))
@@ -72,13 +73,19 @@ def prepare(d, data):
     else:
         check(old['hasKey'] and old['gateway'] == address, '首次配置或更换网关地址时，请重新填写 API Key。')
     check(data['api'] in ('chat', 'responses'), '请选择支持的协议。')
+    check(all(k in data for k in ('minutes', 'usd', 'call', 'run', 'day')), '请确认高级设置后再保存。')
     for name in ('minutes', 'usd'):
         n = data[name]
-        check(type(n) in (int, float) and 0 < n <= 1e9 and math.isfinite(n), '时限和预算需填写正数。')
-    check(all(k in data for k in ('call','run','day')), '请确认词元限额。')
+        if n is not None:
+            check(type(n) in (int, float) and 0 < n <= 1e9 and math.isfinite(n), '时限和预算需填写正数或留空。')
     if not raw:
         cfg = {'paper': {'vault': str(d.home / 'vault')}, 'agent': {'adapter': 'opencode'},
                'limits': {}, 'opencode': {'provider': 'paperdesk', 'binary': '/usr/local/bin/opencode'}}
+    if 'callMinutes' in data:  # Older clients must not reset the operator's timeout.
+        minutes = data['callMinutes']
+        check(minutes is None or (type(minutes) in (int, float) and 0 < minutes <= 1e9 and math.isfinite(minutes)),
+              '单次调用超时需填写正数或留空。')
+        cfg['call_timeout_seconds'] = None if minutes is None else minutes * 60
     model = cfg['opencode']
     if key:
         model['key_file'] = str(d.base / ('model-' + uid()))
