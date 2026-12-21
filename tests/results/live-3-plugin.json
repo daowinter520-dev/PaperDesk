@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-09",
+  "live": true,
+  "claude": "2.1.337",
+  "results": [
+    {
+      "item": "真实调用[implementer] 花费",
+      "passed": true,
+      "detail": "$0.0378，exit=0，models=['claude-sonnet-5-5']",
+      "raw": ""
+    },
+    {
+      "item": "插件：模型能在沙箱内无人值守地调用技能 tdd",
+      "passed": true,
+      "detail": "[('{\"skill\": \"mattpocock-skills:tdd\"}', False, 'Launching skill: mattpocock-skills:tdd'), ('{\"skill\": \"mattpocock-skills:implement\"}', True, '<tool_use_error>Skill mattpocock-skills:implement cannot be used with Skill tool due to disable-model-invocation. Ask the user to run /mattpocock-skills:implement themselves — it cannot be invoked via')]",
+      "raw": "1. 成功。`mattpocock-skills:tdd` 已加载，正文第一句是：\n\n> TDD is the red → green loop.\n\n2. 失败。`mattpocock-skills:implement` 带有 `disable-model-invocation`，Skill 工具拒绝调用，没有返回任何结果可贴。工具提示说该技能只能由你自己运行 `/mattpocock-skills:implement`。我没有用其他方式替代它的流程。\n\n按你的要求，全程没有修改任何文件。"
+    },
+    {
+      "item": "插件：标记为只许手动调用的 implement，模型调用被拒",
+      "passed": true,
+      "detail": "[('{\"skill\": \"mattpocock-skills:implement\"}', True, '<tool_use_error>Skill mattpocock-skills:implement cannot be used with Skill tool due to disable-model-invocation. Ask the user to run /mattpocock-skills:implement themselves — it cannot be invoked via')]",
+      "raw": ""
+    },
+    {
+      "item": "真实调用[implementer] 花费",
+      "passed": true,
+      "detail": "$0.0221，exit=0，models=['claude-sonnet-5-5']",
+      "raw": ""
+    },
+    {
+      "item": "插件：无人值守模式下以斜杠命令形式调用只许手动调用的技能（implement）",
+      "passed": false,
+      "detail": "技能正文是否注入会话：False；回答：'Implement the work described by the user in the spec or tickets.'",
+      "raw": ""
+    },
+    {
+      "item": "真实调用合计",
+      "passed": true,
+      "detail": "2 次，$0.0599",
+      "raw": ""
+    }
+  ]
+}

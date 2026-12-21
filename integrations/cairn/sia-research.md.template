@@ -1,0 +1,67 @@
+# Cairn持续研究接入
+
+本项目已接到中央SIA实验实例。这里约定提交入口和研究背景，不会自行启动付费实验。
+
+| 项目 | 设置 |
+|---|---|
+| 权威研究源码 | `@@SOURCE_ROOT@@` |
+| Windows提交入口 | `E:\lwy-1\prog\cairnsandbox-main` |
+| SIA实例 | `/home/daowinter/.sia-exp` |
+| SIA程序 | `/mnt/e/lwy-1/prog/sia-master/bin/sia` |
+| 模型 | 现有OpenCode / deepseek-flash连接；不复制密钥 |
+| 自动交付 | `E:\lwy-1\prog\sia-master\.sia\experiment-delivery\automatic\a-NNNN\` |
+
+Windows和WSL两份源码不会自动同步。SIA绑定检查会拒绝源码目录/协议/模型适配器不匹配的提交。
+新任务使用启动时的当前配置，默认每任务50元、CPU8、运行器内存6144MiB、活动480分钟、单作业240分钟；价格/资源以info输出为准。
+改变预算、单价或资源范围须更新实际SIA配置，不能只改需求文字。旧任务和累计费用保持原账本。
+
+## 在Windows项目中提交
+
+默认直接调用WSL，不要求修改Windows脚本执行策略：
+
+```powershell
+cd E:\lwy-1\prog\cairnsandbox-main
+wsl.exe -d Ubuntu-22.04 -u daowinter --cd @@SOURCE_ROOT@@ -- python3 scripts/sia_research.py info
+wsl.exe -d Ubuntu-22.04 -u daowinter --cd @@SOURCE_ROOT@@ -- python3 scripts/sia_research.py new-request
+```
+
+在WSL项目的`.sia/requests/new-research.md`填写任务名称、研究目标和本次差异，然后执行：
+
+```powershell
+wsl.exe -d Ubuntu-22.04 -u daowinter --cd @@SOURCE_ROOT@@ -- python3 scripts/sia_research.py submit .sia/requests/new-research.md --dry-run
+wsl.exe -d Ubuntu-22.04 -u daowinter --cd @@SOURCE_ROOT@@ -- python3 scripts/sia_research.py submit .sia/requests/new-research.md
+```
+
+也可用`wsl.exe -d Ubuntu-22.04 -u daowinter --cd @@SOURCE_ROOT@@`进入WSL，使用下节短命令。
+`scripts/sia-research.ps1`是可选代理入口，仅适用于系统原有策略允许运行脚本的场合；本机策略禁用了该入口，未修改策略。Windows保存的需求可通过`/mnt/e/...`绝对路径提交给上述WSL命令。
+
+## 在WSL权威源码目录中提交
+
+```bash
+cd @@SOURCE_ROOT@@
+python3 scripts/sia_research.py info
+python3 scripts/sia_research.py new-request
+# 编辑 .sia/requests/new-research.md
+python3 scripts/sia_research.py submit .sia/requests/new-research.md --dry-run
+python3 scripts/sia_research.py submit .sia/requests/new-research.md
+```
+
+new-request不覆盖已有文件。submit --dry-run只校验并显示交接信息，不创建任务、不调用模型。
+submit是前台运行，保持该终端、WSL和现有服务运行；新实验作业前由SIA核验资源，环境不足会保存问题。
+
+## 问答与续做
+
+`status`查看任务和问题编号。`answer <问题编号> <答复>`回答后自动续做；没有待答问题的暂停任务使用`resume <任务编号>`。
+`probe`只查资源；`stop`保留现场。相同任务续做不重置费用。
+研究由SIA独立推进，Codex只做少量交接和最终复盘。单独CLI不会主动唤醒已关闭的Codex聊天。
+
+## 协议与交付
+
+当前登记协议cairn-v1要求capability_bench与pause_tradeoff全部必选阶段，固定暂停细扫8/9/10/11秒、120次测量及40个有效配对。
+新的研究若要改变矩阵、增加指标或使用不同运行方式，应先接入新的可执行协议与数值核验，原协议验收标准保持不变。
+不能声称当前入口已支持任意Cairn研究、任意GPU任务或任意宿主shell命令。
+
+SIA自动生成正式REPORT.md、原稿、facts.json、report-audit.json、原始记录、历史作业、图表和manifest.json。
+全部科学阶段、独立终审、费用结算与完整证据包核验通过后才返回succeeded。源码改动留在任务workspace/impl中，未经审查不自动覆盖项目原始源码。
+
+在本机Codex的cairnsandbox-main项目中直接提出研究需求即可；AGENTS.md会引导先读[研究进度](sia-research-context.md)，再交给SIA。纯云端GPT项目不能直接操作本机WSL，仍需本机入口执行。

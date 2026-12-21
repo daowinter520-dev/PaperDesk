@@ -1,0 +1,15 @@
+[Unit]
+Description=SIA PaperDesk personal research desk
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/PaperDesk
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 -B -m paperdesk
+UMask=0077
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=default.target

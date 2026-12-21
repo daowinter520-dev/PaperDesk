@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-14",
+  "environment": "Ubuntu-22.04 WSL; OpenCode 1.18.3; real model API; Zotero not configured",
+  "paper": "https://arxiv.org/abs/2005.11401v4",
+  "artifacts": [
+    {
+      "attempt": "a-0001",
+      "mode": "read",
+      "status": "succeeded",
+      "note": "papers/58e0daa67b4f81cc.md",
+      "bytes": 19322,
+      "evidence_count": 32,
+      "review_verdict": "pass",
+      "local_links_checked": 2,
+      "agent_invocations": 5,
+      "active_seconds": 447.8
+    },
+    {
+      "attempt": "a-0002",
+      "mode": "ask",
+      "status": "succeeded",
+      "note": "topics/ddedc15f9c61832d.md",
+      "bytes": 8867,
+      "evidence_count": 20,
+      "review_verdict": "pass",
+      "local_links_checked": 2,
+      "agent_invocations": 3,
+      "active_seconds": 181.0
+    }
+  ],
+  "checks": "PASS",
+  "token_limits": {
+    "per_call": 300000,
+    "per_run": null,
+    "per_day": null
+  },
+  "metered_tokens_including_cache": 2381185,
+  "regression_tests_passed": 58
+}

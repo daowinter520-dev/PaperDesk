@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-09",
+  "claude": "2.1.337",
+  "calls": [
+    {
+      "label": "totals:1",
+      "role": "implementer",
+      "max_budget_usd": "0.50",
+      "models": {
+        "claude-sonnet-5-5": "0.026584"
+      },
+      "cost_usd": "0.026584",
+      "subtype": "success",
+      "is_error": false,
+      "num_turns": 1
+    },
+    {
+      "label": "totals:2",
+      "role": "implementer",
+      "max_budget_usd": "0.50",
+      "models": {
+        "claude-sonnet-5-5": "0.0459811"
+      },
+      "cost_usd": "0.0459811",
+      "subtype": "success",
+      "is_error": false,
+      "num_turns": 1
+    },
+    {
+      "label": "totals:3",
+      "role": "implementer",
+      "max_budget_usd": "0.04",
+      "models": {
+        "claude-sonnet-5-5": "0.0547026"
+      },
+      "cost_usd": "0.0547026",
+      "subtype": "success",
+      "is_error": false,
+      "num_turns": 3
+    },
+    {
+      "label": "totals:4",
+      "role": "implementer",
+      "max_budget_usd": "0.002",
+      "models": {
+        "claude-sonnet-5-5": "0.0577347"
+      },
+      "cost_usd": "0.0577347",
+      "subtype": "error_max_budget_usd",
+      "is_error": true,
+      "num_turns": 1
+    }
+  ],
+  "total_usd": "0.1850024",
+  "results": [
+    {
+      "item": "续会话时结果行的 total_cost_usd / modelUsage 是整个会话的累计数",
+      "passed": true,
+      "detail": "第 1 次 total_cost_usd=0.026584，第 2 次=0.0459811；modelUsage 输出 token：第 2 次 8，两次各自的 usage 输出 token 4 + 4"
+    },
+    {
+      "item": "续会话时 --max-budget-usd 比的是",
+      "passed": null,
+      "detail": "口径=call（session=整个会话的累计数，call=只算这一次）；上限 0.04，之前会话累计 0.0459811，这次结束后累计 0.0547026（这一次 0.0087215）；subtype=success；轮数=3；工具调用=['Bash', 'Bash']",
+      "basis": "call"
+    },
+    {
+      "item": "续会话时 --max-budget-usd 照样生效（对照）",
+      "passed": true,
+      "detail": "上限 0.002；subtype=error_max_budget_usd；轮数=1；累计 0.0577347"
+    }
+  ]
+}

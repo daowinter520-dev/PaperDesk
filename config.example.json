@@ -1,0 +1,26 @@
+{
+  "paper": {
+    "vault": "<local path to the user's PaperDesk vault>"
+  },
+  "agent": {
+    "adapter": "opencode"
+  },
+  "limits": {
+    "per_attempt_minutes": null,
+    "per_attempt_usd": null
+  },
+  "call_timeout_seconds": null,
+  "opencode": {
+    "provider": "paperdesk",
+    "base_url": "https://api.example.com/v1",
+    "model": "<approved-model-id>",
+    "api": "responses",
+    "binary": "<local path to opencode>",
+    "key_file": "<local-only key file; never commit it>",
+    "limits": {
+      "per_call": null,
+      "per_run": null,
+      "per_day": null
+    }
+  }
+}

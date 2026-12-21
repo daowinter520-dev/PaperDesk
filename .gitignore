@@ -1,0 +1,42 @@
+# Local runtime and user data
+.sia/
+work/
+dist/
+__pycache__/
+*.py[cod]
+*.log
+*.ndjson
+*.sqlite
+*.db
+
+# Local PaperDesk state and credentials
+kernel/paperdesk/
+tmp-sia-config.json
+config.json
+*.env
+.env
+*.secret
+*.key
+*.pem
+*.p12
+*.token
+
+# Local knowledge bases and generated reports
+vault/
+PaperDesk-Vault/
+articles/
+originals/
+assets/
+daily/
+
+# OS/editor/build artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.pptx-build/
+
+# Large optional runtime downloads are distributed through Releases, not Git history
+opencode-*.tgz
+
+opencode-parts/
