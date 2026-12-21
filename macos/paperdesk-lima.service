@@ -1,0 +1,17 @@
+[Unit]
+Description=PaperDesk for macOS (Lima guest)
+After=basic.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/PaperDesk
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStartPre=/usr/bin/mountpoint -q /mnt/paperdesk-vault
+ExecStartPre=/usr/bin/test -f /mnt/paperdesk-vault/.paperdesk-vault
+ExecStart=/usr/bin/python3 -B -m paperdesk --lima
+UMask=0077
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=default.target

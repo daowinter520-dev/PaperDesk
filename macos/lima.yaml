@@ -1,0 +1,34 @@
+# Use only the guest image, NOT the stock template that shares the host home.
+minimumLimaVersion: 2.3.1
+vmType: vz
+base:
+  - template:_images/ubuntu-22.04
+cpus: 2
+memory: 4GiB
+disk: 30GiB
+user:
+  name: pd
+  home: /home/pd
+mountType: virtiofs
+mounts:
+  - location: "~/PaperDesk-Vault"
+    mountPoint: /mnt/paperdesk-vault
+    writable: true
+ssh:
+  loadDotSSHPubKeys: false
+  forwardAgent: false
+  overVsock: false
+containerd:
+  system: false
+  user: false
+propagateProxyEnv: false
+portForwards:
+  - guestIP: 127.0.0.1
+    guestPort: 8768
+    hostIP: 127.0.0.1
+    hostPort: 8768
+    proto: tcp
+  - guestIP: 0.0.0.0
+    guestIPMustBeZero: false
+    proto: any
+    ignore: true

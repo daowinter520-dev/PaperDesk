@@ -1,0 +1,124 @@
+{
+  "status": "passed",
+  "scope": "matrix, success/cleanup/verification, paired means, A-delay P95, frozen reservations and existing stage receipts; CI not independently recomputed",
+  "archive": "/mnt/e/lwy-1/prog/cairnsandbox-main/output/dual-task-boundary-results-boundary-20261215T015919Z-f8d068.zip",
+  "archive_sha256": "c45fe678f23a94e6cbb35bf573bbba18e7aebc0b455e1bfc50415becddfdc0f5",
+  "records": 180,
+  "pairs": 60,
+  "summary": [
+    {
+      "wait_s": 8.0,
+      "pairs": 20,
+      "b_gain_s_mean": 5.627945728649957,
+      "a_delay_s_mean": 5.95097690014984,
+      "sum_gain_s_mean": -0.32303117149988336,
+      "makespan_gain_s_mean": -1.7808061760998726,
+      "a_delay_s_p95": 10.385479269999612
+    },
+    {
+      "wait_s": 9.0,
+      "pairs": 20,
+      "b_gain_s_mean": 6.885575862200085,
+      "a_delay_s_mean": 5.063619166199783,
+      "sum_gain_s_mean": 1.8219566960003022,
+      "makespan_gain_s_mean": -0.7699019040499024,
+      "a_delay_s_p95": 6.316039866700387
+    },
+    {
+      "wait_s": 10.0,
+      "pairs": 20,
+      "b_gain_s_mean": 7.74747992620014,
+      "a_delay_s_mean": 3.863467562799633,
+      "sum_gain_s_mean": 3.884012363400507,
+      "makespan_gain_s_mean": 0.4247271751003382,
+      "a_delay_s_p95": 5.290351679050263
+    }
+  ],
+  "budget_mib": 1225.6044921875,
+  "receipts": {
+    "final.result.json": {
+      "status": "passed",
+      "measured": 180,
+      "successful_pairs": 60,
+      "report": "/home/daowinter/cairnsandbox-main/output/pause-tradeoff/boundary-20261215T015919Z-f8d068/main-20261215T020910Z-df3905/BOUNDARY_REPORT.md"
+    },
+    "main.result.json": {
+      "status": "passed",
+      "directory": "/home/daowinter/cairnsandbox-main/output/pause-tradeoff/boundary-20261215T015919Z-f8d068/main-20261215T020910Z-df3905",
+      "measured": 180,
+      "conditioning_trials": 2,
+      "coverage": {}
+    },
+    "boundary-analysis.result.json": {
+      "status": "passed",
+      "batch_status": "passed",
+      "attempts": 180,
+      "successful_pairs": 60,
+      "baseline_quality": "passed",
+      "report": "/home/daowinter/cairnsandbox-main/output/pause-tradeoff/boundary-20261215T015919Z-f8d068/main-20261215T020910Z-df3905/BOUNDARY_REPORT.md"
+    },
+    "main-budget-check.result.json": {
+      "status": "passed",
+      "measurements": 180,
+      "paired_comparisons": 60,
+      "budget_mib": 1225.6044921875,
+      "budget_matches_reference": true
+    },
+    "observer-lifecycle.result.json": {
+      "status": "passed",
+      "cycles_planned": 20,
+      "cycles_complete": 20,
+      "directory": "/home/daowinter/cairnsandbox-main/output/pause-tradeoff/boundary-20261215T015919Z-f8d068/observer-lifecycle",
+      "tolerance_mib": 32.0,
+      "creates_sandboxes": false,
+      "baseline": {
+        "non_file_mib": 44.1796875,
+        "processes": [
+          {
+            "pid": 1,
+            "name": "python3",
+            "rss_mib": 32.96875,
+            "data_mib": 72.6484375,
+            "threads": 6
+          },
+          {
+            "pid": 7,
+            "name": "python3",
+            "rss_mib": 19.796875,
+            "data_mib": 34.90234375,
+            "threads": 4
+          }
+        ],
+        "host_available_mib": 6835.3359375,
+        "host_total_mib": 7783.84765625,
+        "oom_kill": 0
+      },
+      "non_file_range_mib": 1.140625,
+      "non_file_end_minus_start_mib": 0.32421875
+    }
+  },
+  "current_source_matching_files": [
+    "eval/capability_bench/services.py",
+    "eval/capability_bench/workloads/__init__.py",
+    "eval/capability_bench/workloads/browser_service.py",
+    "eval/capability_bench/workloads/task.py",
+    "eval/capability_bench/workloads/validate.py",
+    "eval/pause_tradeoff/__init__.py",
+    "eval/pause_tradeoff/__main__.py",
+    "eval/pause_tradeoff/analyze.py",
+    "eval/pause_tradeoff/baseline.py",
+    "eval/pause_tradeoff/browser_probe.py",
+    "eval/pause_tradeoff/client.py",
+    "eval/pause_tradeoff/common.py",
+    "eval/pause_tradeoff/event_service.py",
+    "eval/pause_tradeoff/guest_actions.py",
+    "eval/pause_tradeoff/lifecycle.py",
+    "eval/pause_tradeoff/observer.py",
+    "eval/pause_tradeoff/plan.py",
+    "eval/pause_tradeoff/runner.py",
+    "eval/pause_tradeoff/snapshot_cache.py",
+    "node/fcapi.py",
+    "node/nodeagent.py"
+  ],
+  "current_source_different_files": []
+}
