@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 
-from kernel import papers, paper_reading
+from kernel import papers, paper_reading, paper_summary_skill
 from . import figures
 
 
@@ -81,6 +81,18 @@ def public_config(config):
     return normalize_config(config)
 
 
+def daily_prompt(day, cards, config=None):
+    """Return the canonical multi-paper synthesis instructions.
+
+    The current journal is rendered from reviewed evidence deterministically;
+    this prompt is also exposed to model-backed extensions so they use the
+    same problem-to-evidence chain instead of producing title-only summaries.
+    """
+    config = normalize_config(config)
+    titles = [str(card.get('title', '')) for card in select_cards(cards, config)]
+    return paper_summary_skill.daily_report_prompt(day, titles, config['default_instructions'])
+
+
 def select_cards(cards, config=None):
     config = normalize_config(config)
     result = list(cards)
@@ -119,42 +131,111 @@ def clean(text):
 
 
 def excerpts(text):
-    groups = [('速读', '一句话|概览|摘要|核心观点|简述'), ('方法', '方法|原理|机制|框架'),
-              ('实验', '实验|主要结果|评估'), ('边界', '局限|不足|限制|限定')]
+    """Extract a beginner-friendly, evidence-first digest from a reviewed note.
+
+    Existing reports use four labels for compatibility.  The extractor now
+    deliberately combines the problem/motivation/prior-work chain, rather than
+    selecting a single arbitrary paragraph from each note.  It remains fully
+    deterministic: no claim or number is invented during daily-report
+    generation.
+    """
     text = re.sub(r'(?ms)^```.*?^```[^\n]*|^\$\$.*?^\$\$[^\n]*', '', text)
     parts = re.split(r'(?m)^(#{1,6})[ \t]+(.+)$', text)
     sections, parents = [], []
     for marks, title, body in zip(parts[1::3], parts[2::3], parts[3::3]):
         depth = len(marks)
         parents = [(n, h) for n, h in parents if n < depth]
-        parents.append((depth, title))
-        # A subsection such as “开放域问答” belongs to the experiment above it.
-        heading = ' / '.join(h for n, h in parents if n > 1) or title
-        sections.append((heading, title, body))
+        parents.append((depth, title.strip()))
+        heading = ' / '.join(h for n, h in parents if n > 1) or title.strip()
+        sections.append((heading, title.strip(), body))
+
+    def blocks_for(body):
+        values = []
+        for block in re.split(r'\n\s*\n|\n(?= *[-*] )', body):
+            if re.search(r'(?m)^\s*(?:[|!]|\$\$|```|---)', block):
+                continue
+            value = clean(block)
+            if 8 <= len(value) <= 760 and not value.endswith((':', '：')):
+                values.append(value)
+        return values
+
+    rows = []
+    for order, (heading, title, body) in enumerate(sections):
+        values = blocks_for(body)
+        for value in values:
+            rows.append((order, heading, title, value))
+
+    def choose(patterns, *, exclude=(), max_items=1, preferred=()):
+        found = []
+        for order, heading, title, value in rows:
+            joined = f'{heading} / {title}'
+            if not any(re.search(pattern, joined, re.I) for pattern in patterns):
+                continue
+            if any(re.search(pattern, joined, re.I) for pattern in exclude):
+                continue
+            score = 0
+            if any(re.search(pattern, joined, re.I) for pattern in preferred):
+                score += 10
+            if re.search('实验|结果|提升|下降|高于|优于', value) and patterns == ('实验',):
+                score += 2
+            found.append((-score, order, value))
+        found.sort()
+        result = []
+        for _, _, value in found:
+            if value not in result:
+                result.append(value)
+            if len(result) >= max_items:
+                break
+        return result
+
+    # Keep the explanation chain semantically separated. In particular,
+    # "研究问题" must not be mislabeled as prior work, and "现有方法不足"
+    # must not leak into the limitations section.
+    summary = choose((r'一句话理解', r'一句话先懂', r'概览', r'核心观点'), max_items=1,
+                     preferred=(r'一句话',))
+    problem = choose((r'研究问题', r'问题背景', r'问题定义', r'任务定义', r'要解决'), max_items=1,
+                     preferred=(r'研究问题', r'问题定义'))
+    motivation = choose((r'为什么值得解决', r'研究动机', r'动机', r'重要性', r'研究意义'), max_items=1,
+                        preferred=(r'为什么值得解决', r'动机'))
+    prior = choose((r'现有方法与不足', r'现有方法', r'相关工作', r'已有方法', r'共同瓶颈', r'瓶颈', r'挑战'),
+                   exclude=(r'方法与关键公式', r'方法详解', r'核心方法'), max_items=1,
+                   preferred=(r'现有方法与不足', r'相关工作'))
+
     found = []
-    for label, pattern in groups:
-        choices = []
-        for heading, title, body in sections:
-            if not re.search(pattern, heading):
-                continue
-            if label == '实验' and re.search('局限|限定|贡献', heading):
-                continue
-            for p in re.split(r'\n\s*\n|\n(?= *[-*] )', body):
-                if re.search(r'(?m)^\s*(?:[|!]|\$\$|```|---)', p):
-                    continue
-                value = clean(p)
-                if not 14 <= len(value) <= 460 or value.endswith((':', '：')) or value in dict(found).values():
-                    continue
-                if label == '边界' and not re.search(pattern + '|未验证|尚未|不能|不代表|仅限|低于', title + value):
-                    continue
-                score = 0
-                if label == '实验':
-                    score = 2 * bool(re.search('高于|低于|达到|提升|下降|优于|超过|提高|降低', value)) + bool(re.search(r'\d', value))
-                if label == '方法' and ('$' in value or '\\(' in value or '\\[' in value):
-                    score -= 1
-                choices.append((score, value))
-        if choices:
-            found.append((label, max(choices, key=lambda pair: pair[0])[1]))
+    chain = []
+    if summary:
+        chain.append(('一句话先懂', summary[0]))
+    if problem:
+        chain.append(('研究问题', problem[0]))
+    if motivation:
+        chain.append(('为什么重要', motivation[0]))
+    if prior:
+        chain.append(('现有方法与不足', prior[0]))
+    if chain:
+        found.append(('速读', ' '.join(f'{label}：{value}' for label, value in chain)))
+    else:
+        # Legacy notes may only have a heading such as “速读/摘要”.
+        legacy = choose((r'速读', r'摘要', r'简述'), max_items=1)
+        if legacy:
+            found.append(('速读', legacy[0]))
+
+    method = choose((r'论文的核心思路', r'核心思路', r'方法与关键公式', r'方法详解',
+                     r'关键方法', r'方法', r'原理', r'机制', r'框架'),
+                    exclude=(r'现有方法', r'相关工作', r'已有方法', r'方法与不足'),
+                    max_items=2, preferred=(r'论文的核心思路', r'核心思路', r'方法与关键公式', r'方法详解'))
+    if method:
+        found.append(('方法', '方法思路：' + ' 方法细节：'.join(method) if len(method) > 1 else method[0]))
+
+    experiment = choose((r'实验设置', r'主要结果', r'实验结果', r'消融', r'评估', r'实验'),
+                        exclude=(r'局限', r'边界', r'限制', r'贡献'), max_items=2,
+                        preferred=(r'主要结果', r'实验结果', r'消融'))
+    if experiment:
+        found.append(('实验', '；'.join(experiment)))
+
+    boundary = choose((r'贡献与局限', r'局限与适用边界', r'适用边界', r'局限', r'限制', r'研究启发'),
+                      max_items=2, preferred=(r'局限', r'适用边界'))
+    if boundary:
+        found.append(('边界', '；'.join(boundary)))
     return found
 
 
@@ -194,6 +275,46 @@ def reviewed_card(home, item):
             'links': links, 'lines': lines, 'figure': figure}
 
 
+def _compact(value, limit=220):
+    value = clean(str(value or ''))
+    if len(value) <= limit:
+        return value
+    # Keep a complete prefix where possible so the map never invents a new claim.
+    cut = value[:limit - 1]
+    for mark in ('。', '；', '，', '：', ' ') :
+        pos = cut.rfind(mark)
+        if pos >= limit // 2:
+            cut = cut[:pos + (mark != ' ')]
+            break
+    return cut.rstrip('，；： ') + '…'
+
+
+def research_map(cards):
+    """Build a compact, evidence-preserving map for multi-paper reports.
+
+    This is intentionally deterministic.  It does not infer a shared topic or
+    compare numbers across papers; it only reuses the already reviewed four
+    excerpts so a reader can orient themselves before opening each paper.
+    """
+    rows = []
+    for card in cards:
+        lines = dict(card.get('lines') or ())
+        rows.append({
+            'title': plain(str(card.get('title', '论文精读')))[:220] or '论文精读',
+            'problem': _compact(lines.get('速读', '研究问题尚未摘录'), 220),
+            'method': _compact(lines.get('方法', '方法尚未摘录'), 220),
+            'evidence': _compact(lines.get('实验', '实验结果尚未摘录'), 180),
+            'boundary': _compact(lines.get('边界', '适用边界尚未摘录'), 160),
+        })
+    return rows
+
+
+def research_map_intro(count):
+    if count <= 1:
+        return '先看问题和旧方法的瓶颈，再看本文机制，最后用实验和适用边界判断结论。'
+    return ('下面不把不同数据集、指标或任务强行排成排行榜，而是逐篇对照“研究问题 → 旧方法瓶颈 → 核心机制 → 实验证据 → 适用边界”。')
+
+
 def illustration(fig):
     caption = f'原文图 {fig["number"]}　·　第 {fig["page"]} 页'
     if fig['caption']:
@@ -215,6 +336,19 @@ def issue(day, cards, config=None):
               f'<p style="margin:6px 0 0;color:#ffffff;font-size:21px"><strong>{esc(config["subtitle"])}</strong>　·　{len(cards)} 篇</p></section>']
     if config['intro']:
         chunks.append(f'<p style="margin:20px 0 8px;color:#405c58">{esc(config["intro"]).replace(chr(10), "<br>")}</p>')
+    chunks.append(f'<p style="margin:16px 0 4px;color:#526a68;font-size:14px;line-height:1.75">{esc(research_map_intro(len(cards)))}</p>')
+    if len(cards) > 1:
+        chunks.append('<section style="margin:22px 0 8px;padding:15px 16px;background:#f3f8f5;border:1px solid #c7ded8;border-radius:10px">')
+        chunks.append('<p style="margin:0 0 8px;color:#087562;font-size:15px"><strong>今日研究地图</strong>　先建立每篇论文的问题—方案—证据轮廓，再进入下方精读。</p>')
+        for i, row in enumerate(research_map(cards), 1):
+            chunks.append(
+                f'<p style="margin:10px 0 0;color:#203936;font-size:14px;line-height:1.75">'
+                f'<strong>{i:02}　{esc(row["title"])}</strong><br>'
+                f'<span>问题：{esc(row["problem"])}</span><br>'
+                f'<span>方案：{esc(row["method"])}</span><br>'
+                f'<span>证据：{esc(row["evidence"])}</span></p>'
+            )
+        chunks.append('</section>')
     for i, card in enumerate(cards, 1):
         chunks.append('<section style="margin:28px 0 0;border-top:1px solid #c7ded8;padding:15px 0 0">')
         chunks.append(f'<h2 style="margin:0;font-size:19px;line-height:1.55;color:#0a5d50;font-weight:700">{i:02}　{esc(card["title"])}</h2>')
@@ -240,14 +374,16 @@ def issue(day, cards, config=None):
                 continue
             color, bg = ('#935122', '#fcf3e8') if label == '边界' else ('#087562', '#edf6f2')
             box = f'border-left:3px solid {color};background-color:{bg};padding:12px 14px;' if label in ('速读','边界') else ''
-            chunks.append(f'<p style="{box}margin:15px 0;font-size:16px;color:#203936"><strong style="color:{color}">{esc(label)}｜</strong>{esc(val)}</p>')
+            display_label = paper_summary_skill.DAILY_SECTION_LABELS.get(label, label)
+            chunks.append(f'<p style="{box}margin:15px 0;font-size:16px;color:#203936"><strong style="color:{color}">{esc(display_label)}｜</strong>{esc(val)}</p>')
         if fig:
             chunks.append(illustration(fig))
         chunks.append('</section>')
     if config['outro']:
         chunks.append(f'<p style="margin:22px 0 8px;color:#405c58">{esc(config["outro"]).replace(chr(10), "<br>")}</p>')
     chunks.append('</section>')
-    return {'title': title, 'html': ''.join(chunks), 'slugs': [c['slug'] for c in cards]}
+    return {'title': title, 'html': ''.join(chunks),
+            'slugs': [c['slug'] for c in cards]}
 
 
 def fit_issue(day, cards, config=None):
