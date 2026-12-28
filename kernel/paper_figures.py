@@ -37,8 +37,15 @@ def locate(page, number):
     end = int(w * .5) if two_columns and right <= .51*w and x < .24*w else w
     top, bottom = int(h * .035), int(y) - 1
     for (x0, y0, x1, y1), text in blocks:
+        # Margin stamps run vertically across a figure and its caption.
+        if x1 < .105*w and y1-y0 > 3*(x1-x0) and re.search(r'arxiv|\d{4}\.\d{4}',text,re.I):
+            left = max(left, math.ceil(x1)+2)
         if x1 <= left or x0 >= end or y1 > y:
             continue
+        # Page numbers, running heads and project links are not part of the graphic.
+        if ((y1 < .105*h and y1-y0 < 19 and (text.strip().isdigit() or len(text)>18))
+                or re.match(r'^(?:project|code|https?://|github\.com)\b', text.strip(), re.I)):
+            top = max(top, math.ceil(y1)+2)
         if (len(text) > 65 and x1-x0 > (end-left)*.46 or
                 re.match(r'^(?:table|fig(?:ure)?\.?|图|表)\s*\d', text, re.I)):
             top = max(top, math.ceil(y1)+1)
@@ -77,13 +84,34 @@ def crop(pdf, page, number):
             rows.append((i,start,start+len(line)))
     if len(rows)<12 or b-y-rows[-1][0]>44:
         raise ValueError('图像为空或距图题过远')
+    # Remove isolated header/rule strips, but never split two substantial panels
+    # across a gutter and silently keep only a legend.
     for i in range(len(rows)-1,0,-1):
-        if rows[i][0]-rows[i-1][0]>28 and rows[-1][0]-rows[i][0]>24:
-            rows=rows[i:]
+        gap = rows[i][0] - rows[i-1][0]
+        above = rows[i-1][0] - rows[0][0]
+        below = rows[-1][0] - rows[i][0]
+        if gap > 28 and below > 24:
+            if above > 23:
+                raise ValueError('多面板边界不确定')
+            rows = rows[i:]
             break
+    # The gutter above may have removed a running head but left its thin rule.
+    # Check actual ink density so two small labels are not mistaken for a line.
+    for i in range(1, min(4, len(rows))):
+        if rows[i-1][0] - rows[0][0] > 2:
+            break
+        if rows[i][0] - rows[i-1][0] > 9 and rows[-1][0] - rows[i][0] >= 38:
+            start = rows[0][0] * (r-x)
+            if len(data[start:start+r-x].translate(None, white)) > (r-x)*.55:
+                rows = rows[i:]
+            break
+    if len(rows) < 12 or rows[0][0] == 0 or any(start == 0 or end == r-x for _,start,end in rows):
+        raise ValueError('图形可能被截断')
     # Do not expand below the caption boundary. Reject page-size, tiny and ambiguous regions.
     r,b = min(r,x+max(row[2] for row in rows)+4),min(b,y+rows[-1][0]+5)
     x,y = max(x,x+min(row[1] for row in rows)-4),max(y,y+rows[0][0]-4)
+    if (b-y < 60 and (r-x) > 3.6*(b-y)):
+        raise ValueError('疑似只裁到图例')
     if r-x<45 or b-y<22 or b-y>h*.64 or (r-x)*(b-y)>w*h*.48 or (r-x)*(b-y)>1500000:
         raise ValueError('裁图范围异常，拒绝整页截图')
     png = render(3, '-png')

@@ -10,7 +10,7 @@ from kernel import paper_sources, paper_figures
 
 REQUEST = re.compile(r'(?m)^!\[([^\]\n]+)\]\(figure:([1-9]\d{0,4}):([1-9]\d{0,3})\)[ \t]*$')
 GUIDE = ('插图仅用单独一行 ![图 1：中文图意](figure:2:1)，两个整数依次为 PDF 实际页码和图号。'
-         '系统按原图题自动裁图；优先选架构图和关键结果图。不要自行生成图片、整页截图或嵌入 HTML。'
+         '系统按原图题自动裁图；原文有可核实的架构图或关键结果图时，至少引用一幅并说明图意；没有则注明证据页码，不得虚构图号。不要自行生成图片、整页截图或嵌入 HTML。'
          '多论文问答只引用来源与页码，不嵌图。')
 
 
@@ -90,34 +90,119 @@ def decorate(text, paper, source):
     return re.sub(r'(?m)^(## (?:一句话理解|研究启发)[^\n]*)\n\n([^\n>#|!*`$\-\d][^\n]+)$(?=\n\n|\Z)',highlight,text)
 
 
+CROP = re.compile(r'assets/fig([1-9]\d{0,3})-p([1-9]\d{0,4})-[0-9a-f]{12}\.png')
+EMBED = re.compile(r'!\[([^\]\n]*)\]\((' + CROP.pattern + r')\)')
+
+
+def _reference(a, desc, page, number):
+    key = page + ':' + number
+    a.setdefault('figure_fallbacks', {})[key] = True
+    pdf = links(a['paper']).get('PDF 全文')
+    label = f'{desc}（原文第 {page} 页） · 图 {number}'
+    if not pdf and re.fullmatch('[0-9a-f]{16}', a['paper'].get('slug', '')):
+        # Keep the figure reference visible even when an offline export removes local links.
+        return f"{label} · [本地 PDF](../{original(a['paper'])}#page={page})"
+    return f'[{label}]({pdf}#page={page})' if pdf else label
+
+
+def _archive_unused(k, a, root, text):
+    # Only move our own hash-verified artifacts, never user files or arbitrary paths.
+    import tempfile
+    for name, digest in a.get('figure_hashes', {}).items():
+        if not CROP.fullmatch(name) or name in text:
+            continue
+        src = root/name
+        if (not src.is_file() or src.is_symlink() or src.stat().st_size > 16000000 or
+                hashlib.sha256(src.read_bytes()).hexdigest() != digest):
+            continue
+        folder = k.kernel_dir/'papers'/'retired-figures'/a['id']
+        folder.mkdir(parents=True, exist_ok=True)
+        src.rename(Path(tempfile.mkdtemp(dir=folder))/src.name)
+
+
 def materialize(k, a, root, time_left):
-    """Turn figure requests into immutable reviewed assets, or a page reference if uncertain."""
+    """Crop verified local assets or replace uncertain ones with a PDF page link."""
+    from kernel import launcher, papers
     path = root/'note.md'
-    if not path.is_file() or path.is_symlink() or a['paper']['mode']=='ask':
+    if (a['paper']['mode']=='ask' or a['paper'].get('figure_policy') != 'crop' or not path.is_file()
+            or root.is_symlink() or any(p.is_symlink() for p in root.rglob('*'))):
         return
     text = path.read_text(encoding='utf-8')
-    keys = list(dict.fromkeys(f'{m[2]}:{m[3]}' for m in REQUEST.finditer(text)))[:8]
-    if not keys or any(p.is_symlink() for p in root.rglob('*')):
-        return
-    from kernel import launcher, papers
-    inst = k._new_instance(a, launcher.ROLES[0])
-    code = Path(paper_figures.__file__).read_text(encoding='utf-8')
-    kind, output, status = k._run_process(a,inst,['python3','-I','-B','-c',code,json.dumps(keys)],
-                                         None,90,time_left,label='paper-figures')
-    results = json.loads(output) if kind=='finished' and not status else {}
-    pdf = links(a['paper']).get('PDF 全文')
+    rejected = a.get('figure_fallbacks', {})
+    keys = [key for key in dict.fromkeys(f'{m[2]}:{m[3]}' for m in REQUEST.finditer(text)) if key not in rejected][:8]
+    results = {}
+    if keys:
+        inst = k._new_instance(a, launcher.ROLES[0])
+        code = Path(paper_figures.__file__).read_text(encoding='utf-8')
+        kind, output, status = k._run_process(a,inst,['python3','-I','-B','-c',code,json.dumps(keys)],
+                                             None,90,time_left,label='paper-figures')
+        if kind in ('stopped', 'time_limit'):
+            return
+        if kind == 'finished' and not status:
+            try:
+                parsed = json.loads(output)
+                if isinstance(parsed, dict):
+                    results = parsed
+            except (ValueError, RecursionError):
+                pass
+
+    def existing(m):
+        desc, name, n, page = m.groups()
+        if page+':'+n not in rejected or name not in a.get('figure_hashes', {}):
+            return m[0]
+        return _reference(a, desc.removesuffix(f'（原文第 {page} 页）'), page, n)
+
     def render(m):
         desc,page,n = m.groups()
         item = results.get(page+':'+n)
-        caption = f'{desc}（原文第 {page} 页）'
         if not item:
-            return f'[{caption}]({pdf}#page={page})' if pdf else caption
+            return _reference(a, desc, page, n)
         name,digest = item
-        if not re.fullmatch(r'fig\d+-p\d+-[0-9a-f]{12}\.png',name):
+        if not re.fullmatch(fr'fig{n}-p{page}-[0-9a-f]{{12}}\.png',name):
             raise ValueError('裁图名称无效')
         a.setdefault('figure_hashes',{})['assets/'+name]=digest
-        return f'![{caption}](assets/{name})'
-    papers.write_text(path,REQUEST.sub(render,text))
+        return f'![{desc}（原文第 {page} 页）](assets/{name})'
+
+    updated = REQUEST.sub(render, EMBED.sub(existing, text))
+    if updated != text:
+        # Save provenance first: a crash between writes must not orphan a valid crop.
+        k._save(a)
+        papers.write_text(path,updated)
+    _archive_unused(k, a, root, updated)
+
+
+def review_grade(result):
+    """One fail-closed interpretation for dispatch, publication, reports and the desk."""
+    if not isinstance(result, dict):
+        return {'grade': 'blocker', 'detail': '审查结果格式无效，需重新核验。'}
+    severity = result.get('severity', 'clear')
+    blocks = result.get('blocking_issues', [])
+    advice = result.get('suggestions', [])
+    figures = result.get('bad_figures', [])
+    report = result.get('report')
+    valid = all(isinstance(items, list) and all(isinstance(s, str) and s.strip() for s in items)
+                for items in (blocks, advice, figures))
+    # Legacy reviewers only emitted verdict + report. Never upgrade an explicit fail,
+    # even if the reviewer mislabels it as cosmetic or includes no blocking details.
+    if (not valid or result.get('verdict') != 'pass' or severity not in ('clear', 'minor')
+            or blocks or figures or result.get('figures_only', False) is not False):
+        reason = '；'.join(blocks) if valid and blocks else report
+        if not isinstance(reason, str) or not reason.strip():
+            reason = '插图需重新核验。' if figures else '未取得有效的独立审查通过结论。'
+        return {'grade': 'blocker', 'detail': reason.strip()[:400]}
+    if severity == 'minor' or advice:
+        note = '；'.join(advice) or (report if isinstance(report, str) else '')
+        return {'grade': 'minor', 'detail': note.strip()[:400]}
+    return {'grade': 'clear', 'detail': ''}
+
+
+def flagged(a, result):
+    """Trust neither reviewer paths nor coordinates. Only previously generated IDs."""
+    issues = result.get('bad_figures')
+    if not isinstance(issues, list):
+        return set()
+    known = {m[2]+':'+m[1] for name in a.get('figure_hashes', {}) if (m := CROP.fullmatch(name))}
+    return {x for x in issues if isinstance(x,str) and x in known}
 
 
 def check_images(a,root,text):

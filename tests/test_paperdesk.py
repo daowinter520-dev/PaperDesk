@@ -140,11 +140,15 @@ class DeskTests(unittest.TestCase):
         d.tick(NOW)
         self.assertEqual(len(d.state['jobs']), 1)
         self.assertFalse(d.state['issues'])
+        d.state['jobs'][0].update(state='done')  # Simulate the worker completing before cutoff.
         for slug in ('a', 'b'):
             d.state['cards'][slug] = {'mode': 'local', 'slug': slug, 'title': '<img>', 'ref': '', 'lines': [('摘要', 'A & B')]}
             d.tick(NOW)
         self.assertEqual(len(d.state['issues']), 1)
         self.assertEqual(len(d.pending('local')), 1)
+        d.tick(NOW + timedelta(days=1))
+        self.assertEqual(len(d.pending('local')), 1)  # The next scheduled job is still queued.
+        d.state['jobs'][-1].update(state='done')
         d.tick(NOW + timedelta(days=1))
         self.assertFalse(d.pending('local'))
         self.assertEqual(len(d.state['issues']), 2)
@@ -190,7 +194,14 @@ class DeskTests(unittest.TestCase):
         self.assertEqual(job['state'], 'done', (job, (d.base / job['id'] / 'worker.log').read_text()[-700:]))
         self.assertEqual(len(d.pending('local')), 1)
         d.tick(NOW)
-        self.assertIn('42', action(d, '/api/issue', {'id':'2026-12-17-local'})['html'])
+        slug = view(d)['library'][0]['slug']
+        single = (d.base / 'covers' / (slug + '.png')).read_bytes()
+        self.assertEqual(base64.b64decode(action(d, '/api/issue', {'sample':slug})['cover']), single)
+        issue = action(d, '/api/issue', {'id':'2026-12-17-local'})
+        self.assertIn('42', issue['html'])
+        daily = (d.base / 'reports/2026-12-17-local.png').read_bytes()
+        self.assertEqual(base64.b64decode(issue['cover']), daily)
+        self.assertNotEqual(single, daily)
         self.assertIn('42', action(d, '/api/note', {'slug':view(d)['library'][0]['slug']})['text'])
         self.assertEqual(len(list((d.base / 'reports').glob('*.html'))), 1)
         action(d, '/api/submit', data)
@@ -261,6 +272,7 @@ class AutomationTests(unittest.TestCase):
                              cover=base64.b64encode(b'\xff\xd8\xfftest').decode(), mode='draft', agree=True))
             d.tick(NOW)
             self.assertEqual(d.state['jobs'][0]['mode'], 'draft')
+            d.state['jobs'][0].update(state='done')
             d.state['cards']['a'] = dict(mode='draft',slug='a',title='Article',ref='',lines=[('摘要','测试')])
             api = Mock()
             api.cover.return_value = 'cover'
@@ -317,6 +329,40 @@ class ModelSettingsTests(unittest.TestCase):
             action(d, '/api/model', self.data)
         self.assertEqual(view(desk.Desk(self.home))['modelConfig'], result)
 
+    def test_blank_limits_round_trip_independently_and_can_be_restored(self):
+        from kernel.supervisor import Kernel
+        data = self.data
+        for minutes, usd, call in [(None, 2, 400), (10, None, 500), (15, 3, None),
+                                   (None, None, None), (30, 5, 300000)]:
+            with self.subTest(minutes=minutes, usd=usd, call=call):
+                data = action(self.d, '/api/model', dict(data, minutes=minutes, usd=usd, call=call,
+                                                          run=1000000, day=2000000))
+                self.assertEqual(view(desk.Desk(self.home))['modelConfig'], data)
+                self.assertEqual((data['minutes'], data['usd'], data['call']), (minutes, usd, call))
+                cfg, team = Kernel(self.home)._config()
+                self.assertEqual(cfg.limits.per_attempt_seconds, minutes * 60 if minutes else float('inf'))
+                self.assertEqual(cfg.limits.per_attempt_usd, usd if usd else float('inf'))
+                self.assertEqual(team.adapters['opencode'].settings.limits,
+                                 dict(per_call=call, per_run=1000000, per_day=2000000))
+
+    def test_missing_limits_do_not_cancel_existing_caps(self):
+        from kernel import limits
+        for name in ('minutes', 'usd', 'call', 'run', 'day'):
+            with self.subTest(field=name), self.assertRaises(ValueError):
+                action(self.d, '/api/model', {k: v for k, v in self.data.items() if k != name})
+        self.assertEqual(json.loads(self.d.config.read_bytes()), self.cfg)
+        path = self.home / 'candidate.json'
+        for values in [dict(per_attempt_minutes=None), dict(per_attempt_usd=None),
+                       dict(per_attempt_minutes=0, per_attempt_usd=None),
+                       dict(per_attempt_minutes=None, per_attempt_usd='Infinity')]:
+            desk.write(path, dict(self.cfg, limits=values))
+            with self.subTest(values=values), self.assertRaises(limits.ConfigError):
+                limits.load(path)
+        for agent in [dict(adapter='claude-code'), dict(adapter='opencode', slots=[])]:
+            desk.write(path, dict(self.cfg, agent=agent, limits=dict(per_attempt_minutes=None, per_attempt_usd=None)))
+            with self.subTest(agent=agent), self.assertRaises(limits.ConfigError):
+                limits.load(path)
+
     def test_change_gateway_requires_fresh_key_and_preserves_original(self):
         data = dict(self.data, gateway='https://another.invalid/v2')
         for route in ('/api/model', '/api/model-test'):
@@ -333,7 +379,8 @@ class ModelSettingsTests(unittest.TestCase):
     def test_invalid_draft_or_busy_never_replaces_working_profile(self):
         import fcntl
         raw = self.d.config.read_bytes()
-        for bad in [dict(model='has spaces'), dict(api='bad'), dict(day=0), dict(call=None), dict(usd=True),
+        for bad in [dict(model='has spaces'), dict(api='bad'), dict(day=0), dict(call=0), dict(usd=True),
+                    dict(call=1.5), dict(call=False), dict(minutes=-1), dict(usd=0), dict(usd=''),
                     dict(key='bad'), dict(gateway='https://user:key@invalid/v1'), dict(gateway='http://demo.invalid'),
                     dict(gateway='https://demo.invalid/v1?key=private'), dict(gateway='https://demo.invalid/v1/chat/completions')]:
             with self.subTest(bad=bad), self.assertRaises(ValueError):

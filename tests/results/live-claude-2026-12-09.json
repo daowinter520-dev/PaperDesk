@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-09",
+  "claude": "2.1.337",
+  "calls": [
+    {
+      "label": "resume:1",
+      "role": "implementer",
+      "max_budget_usd": "0.30",
+      "models": {
+        "claude-sonnet-5-5": "0.026572"
+      },
+      "cost_usd": "0.026572",
+      "subtype": "success",
+      "is_error": false,
+      "num_turns": 1
+    },
+    {
+      "label": "resume:2",
+      "role": "implementer",
+      "max_budget_usd": "0.30",
+      "models": {
+        "claude-sonnet-5-5": "0.047733"
+      },
+      "cost_usd": "0.047733",
+      "subtype": "success",
+      "is_error": false,
+      "num_turns": 1
+    },
+    {
+      "label": "subagent-cost",
+      "role": "implementer",
+      "max_budget_usd": "1.00",
+      "models": {
+        "claude-sonnet-5-5": "0.034628900000000004",
+        "claude-haiku-5-5": "0.0022946100000000003"
+      },
+      "cost_usd": "0.03692351",
+      "subtype": "success",
+      "is_error": false,
+      "num_turns": 2
+    },
+    {
+      "label": "subagent-budget",
+      "role": "implementer",
+      "max_budget_usd": "0.15",
+      "models": {
+        "claude-sonnet-5-5": "0.26875910000000003"
+      },
+      "cost_usd": "0.26875910000000003",
+      "subtype": "error_max_budget_usd",
+      "is_error": true,
+      "num_turns": 1
+    }
+  ],
+  "total_usd": "0.37998761000000003",
+  "results": [
+    {
+      "item": "--resume 送斜杠命令进已有会话：只许手动调用的技能 implement 照常启动",
+      "passed": true,
+      "detail": "回答='Implement the work described by the user in the spec or tickets.'；工具调用=[]；同一会话=True"
+    },
+    {
+      "item": "子智能体的花费计入这次调用的 total_cost_usd",
+      "passed": true,
+      "detail": "total_cost_usd=0.03692351；modelUsage 分模型={'claude-sonnet-5-5': '0.034628900000000004', 'claude-haiku-5-5': '0.0022946100000000003'}；派出了子智能体=True；子智能体消息数=1，模型=['claude-haiku-5-5']"
+    },
+    {
+      "item": "单次 --max-budget-usd 约束含子智能体的整次调用",
+      "passed": false,
+      "detail": "上限 0.15，实际 total_cost_usd=0.26875910000000003（超出 0.11875910000000003）；subtype=error_max_budget_usd；按上限停下=True；子智能体消息数=21；分模型={'claude-sonnet-5-5': '0.26875910000000003'}"
+    }
+  ]
+}

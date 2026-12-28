@@ -1,0 +1,89 @@
+{
+  "source_selection": "WSL",
+  "new_experiment_started": false,
+  "sia_model_calls": 0,
+  "roots": [
+    {
+      "root": "/home/daowinter/cairnsandbox-main",
+      "files": [
+        {
+          "path": ".sia-research.json",
+          "sha256": "1a7905d871afe72131c4df41dda9956bbd87df10da947012aa16f915ada593a0"
+        },
+        {
+          "path": "scripts/sia_research.py",
+          "sha256": "526b346c71f2f46f9e38289fef1110a19c2608c89ea90c115a5feefcd33ec0d9"
+        },
+        {
+          "path": "scripts/sia-research.ps1",
+          "sha256": "e06cbe4f122a829832f18833ea825162d2fcb5c424d6a15a6f0d882f6e93540c"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "f08e88f04141109b51b8046bff8b91623d5e888ccc9b834bd7ca72ccf9e55202"
+        },
+        {
+          "path": "docs/research/sia-research.md",
+          "sha256": "4ea72c0b30311517a6300d91a339d1f0cda39049e15ee010cd161a424b5a10d2"
+        },
+        {
+          "path": "docs/research/sia-request-template.md",
+          "sha256": "7e032623a26cb059af16a3f645775db8317563b60b8db73b92cfb2f3b354b8b5"
+        },
+        {
+          "path": "docs/research/sia-research-context.md",
+          "sha256": "169523e3d29afce410d24e766a466040359b4f8860b1a287a3574829b4bbb6dd"
+        },
+        {
+          "path": "docs/research/sia-progress-alignment.json",
+          "sha256": "a166b8b0d7e840044ca2c4c4d93d50f6f4203b3a05175f61bed134dc01f951d2"
+        },
+        {
+          "path": "docs/011-architecture.md",
+          "sha256": "236e7a7d9382f7901302fea73c508cfe6f4fd0686dd85fc693c30dde21d2cceb"
+        }
+      ]
+    },
+    {
+      "root": "/mnt/e/lwy-1/prog/cairnsandbox-main",
+      "files": [
+        {
+          "path": ".sia-research.json",
+          "sha256": "1a7905d871afe72131c4df41dda9956bbd87df10da947012aa16f915ada593a0"
+        },
+        {
+          "path": "scripts/sia_research.py",
+          "sha256": "526b346c71f2f46f9e38289fef1110a19c2608c89ea90c115a5feefcd33ec0d9"
+        },
+        {
+          "path": "scripts/sia-research.ps1",
+          "sha256": "e06cbe4f122a829832f18833ea825162d2fcb5c424d6a15a6f0d882f6e93540c"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "f08e88f04141109b51b8046bff8b91623d5e888ccc9b834bd7ca72ccf9e55202"
+        },
+        {
+          "path": "docs/research/sia-research.md",
+          "sha256": "4ea72c0b30311517a6300d91a339d1f0cda39049e15ee010cd161a424b5a10d2"
+        },
+        {
+          "path": "docs/research/sia-request-template.md",
+          "sha256": "7e032623a26cb059af16a3f645775db8317563b60b8db73b92cfb2f3b354b8b5"
+        },
+        {
+          "path": "docs/research/sia-research-context.md",
+          "sha256": "169523e3d29afce410d24e766a466040359b4f8860b1a287a3574829b4bbb6dd"
+        },
+        {
+          "path": "docs/research/sia-progress-alignment.json",
+          "sha256": "a166b8b0d7e840044ca2c4c4d93d50f6f4203b3a05175f61bed134dc01f951d2"
+        },
+        {
+          "path": "docs/011-architecture.md",
+          "sha256": "236e7a7d9382f7901302fea73c508cfe6f4fd0686dd85fc693c30dde21d2cceb"
+        }
+      ]
+    }
+  ]
+}

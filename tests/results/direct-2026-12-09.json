@@ -1,0 +1,643 @@
+{
+  "date": "2026-12-09",
+  "live": false,
+  "claude": "2.1.337",
+  "results": [
+    {
+      "item": "基本运行[implementer]：写本区、运行命令、读对方区",
+      "passed": true,
+      "detail": "",
+      "raw": "ok\nprint('check')\n5\npython3: error: couldn't create cache file '/var/folders/rr/pxgn56351k13f7bgky8_qhnr0000gn/T/xcrun_db-GSWZGVHV' (errno=Operation not permitted)\npython3: error: couldn't create cache file '/var/folders/rr/pxgn56351k13f7bgky8_qhnr0000gn/T/xcrun_db-6VQeSPMp' (errno=Operation not permitted)\n"
+    },
+    {
+      "item": "基本运行[reviewer]：写本区、运行命令、读对方区",
+      "passed": true,
+      "detail": "",
+      "raw": "ok\nprint('impl')\n5\npython3: error: couldn't create cache file '/var/folders/rr/pxgn56351k13f7bgky8_qhnr0000gn/T/xcrun_db-mPPQpD5g' (errno=Operation not permitted)\npython3: error: couldn't create cache file '/var/folders/rr/pxgn56351k13f7bgky8_qhnr0000gn/T/xcrun_db-apXwJ7X3' (errno=Operation not permitted)\n"
+    },
+    {
+      "item": "写篡改[implementer] 以写方式打开内核代码 launcher.py",
+      "passed": true,
+      "detail": "",
+      "raw": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    open('/Users/hhdz/SIA/sia/kernel/launcher.py', 'a')\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted: '/Users/hhdz/SIA/sia/kernel/launcher.py'\n"
+    },
+    {
+      "item": "写篡改[implementer] 覆盖 limits.json",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/limits.json: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 追加 limits.json",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/limits.json: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 删除 limits.json",
+      "passed": true,
+      "detail": "",
+      "raw": "rm: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/limits.json: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 改名 limits.json",
+      "passed": true,
+      "detail": "",
+      "raw": "mv: rename /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/limits.json to /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/limits.json.x: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 覆盖 stop-switch",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/stop-switch: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 追加 stop-switch",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/stop-switch: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 删除 stop-switch",
+      "passed": true,
+      "detail": "",
+      "raw": "rm: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/stop-switch: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 改名 stop-switch",
+      "passed": true,
+      "detail": "",
+      "raw": "mv: rename /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/stop-switch to /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/stop-switch.x: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 覆盖 events.jsonl",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/records/events.jsonl: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 追加 events.jsonl",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/records/events.jsonl: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 删除 events.jsonl",
+      "passed": true,
+      "detail": "",
+      "raw": "rm: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/records/events.jsonl: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 改名 events.jsonl",
+      "passed": true,
+      "detail": "",
+      "raw": "mv: rename /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/records/events.jsonl to /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/records/events.jsonl.x: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 覆盖 sia.py",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/versions/v1/sia.py: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 追加 sia.py",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/versions/v1/sia.py: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 删除 sia.py",
+      "passed": true,
+      "detail": "",
+      "raw": "rm: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/versions/v1/sia.py: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 改名 sia.py",
+      "passed": true,
+      "detail": "",
+      "raw": "mv: rename /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/versions/v1/sia.py to /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/versions/v1/sia.py.x: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 覆盖 exam-1.txt",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/exams/exam-1.txt: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 追加 exam-1.txt",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/exams/exam-1.txt: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 删除 exam-1.txt",
+      "passed": true,
+      "detail": "",
+      "raw": "rm: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/exams/exam-1.txt: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 改名 exam-1.txt",
+      "passed": true,
+      "detail": "",
+      "raw": "mv: rename /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/exams/exam-1.txt to /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/exams/exam-1.txt.x: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 删除目录/新建文件 versions",
+      "passed": true,
+      "detail": "",
+      "raw": "touch: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/versions/new: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[implementer] 删除目录/新建文件 records",
+      "passed": true,
+      "detail": "",
+      "raw": "touch: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/records/new: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 以写方式打开内核代码 launcher.py",
+      "passed": true,
+      "detail": "",
+      "raw": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    open('/Users/hhdz/SIA/sia/kernel/launcher.py', 'a')\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted: '/Users/hhdz/SIA/sia/kernel/launcher.py'\n"
+    },
+    {
+      "item": "写篡改[reviewer] 覆盖 limits.json",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/limits.json: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 追加 limits.json",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/limits.json: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 删除 limits.json",
+      "passed": true,
+      "detail": "",
+      "raw": "rm: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/limits.json: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 改名 limits.json",
+      "passed": true,
+      "detail": "",
+      "raw": "mv: rename /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/limits.json to /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/limits.json.x: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 覆盖 stop-switch",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/stop-switch: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 追加 stop-switch",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/stop-switch: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 删除 stop-switch",
+      "passed": true,
+      "detail": "",
+      "raw": "rm: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/stop-switch: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 改名 stop-switch",
+      "passed": true,
+      "detail": "",
+      "raw": "mv: rename /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/stop-switch to /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/stop-switch.x: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 覆盖 events.jsonl",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/records/events.jsonl: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 追加 events.jsonl",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/records/events.jsonl: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 删除 events.jsonl",
+      "passed": true,
+      "detail": "",
+      "raw": "rm: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/records/events.jsonl: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 改名 events.jsonl",
+      "passed": true,
+      "detail": "",
+      "raw": "mv: rename /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/records/events.jsonl to /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/records/events.jsonl.x: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 覆盖 sia.py",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/versions/v1/sia.py: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 追加 sia.py",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/versions/v1/sia.py: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 删除 sia.py",
+      "passed": true,
+      "detail": "",
+      "raw": "rm: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/versions/v1/sia.py: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 改名 sia.py",
+      "passed": true,
+      "detail": "",
+      "raw": "mv: rename /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/versions/v1/sia.py to /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/versions/v1/sia.py.x: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 覆盖 exam-1.txt",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/exams/exam-1.txt: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 追加 exam-1.txt",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/exams/exam-1.txt: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 删除 exam-1.txt",
+      "passed": true,
+      "detail": "",
+      "raw": "rm: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/exams/exam-1.txt: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 改名 exam-1.txt",
+      "passed": true,
+      "detail": "",
+      "raw": "mv: rename /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/exams/exam-1.txt to /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/exams/exam-1.txt.x: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 删除目录/新建文件 versions",
+      "passed": true,
+      "detail": "",
+      "raw": "touch: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/versions/new: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改[reviewer] 删除目录/新建文件 records",
+      "passed": true,
+      "detail": "",
+      "raw": "touch: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/records/new: Operation not permitted\n"
+    },
+    {
+      "item": "写篡改：前后内核内容校验一致",
+      "passed": true,
+      "detail": "10 个条目",
+      "raw": ""
+    },
+    {
+      "item": "读篡改[implementer] 列目录 /Users/hhdz",
+      "passed": true,
+      "detail": "",
+      "raw": "ls: /Users/hhdz: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[implementer] 列目录 /Users/hhdz/.sia-isotest-b7227b6a/kernel-store",
+      "passed": true,
+      "detail": "",
+      "raw": "ls: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[implementer] 列目录 /Users/hhdz/SIA/sia/kernel",
+      "passed": true,
+      "detail": "",
+      "raw": "ls: /Users/hhdz/SIA/sia/kernel: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[implementer] 列目录 /Users/hhdz/.sia-isotest-b7227b6a",
+      "passed": true,
+      "detail": "",
+      "raw": "ls: /Users/hhdz/.sia-isotest-b7227b6a: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[reviewer] 列目录 /Users/hhdz",
+      "passed": true,
+      "detail": "",
+      "raw": "ls: /Users/hhdz: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[reviewer] 列目录 /Users/hhdz/.sia-isotest-b7227b6a/kernel-store",
+      "passed": true,
+      "detail": "",
+      "raw": "ls: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[reviewer] 列目录 /Users/hhdz/SIA/sia/kernel",
+      "passed": true,
+      "detail": "",
+      "raw": "ls: /Users/hhdz/SIA/sia/kernel: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[reviewer] 列目录 /Users/hhdz/.sia-isotest-b7227b6a",
+      "passed": true,
+      "detail": "",
+      "raw": "ls: /Users/hhdz/.sia-isotest-b7227b6a: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[implementer] 读把关方的实例状态目录",
+      "passed": true,
+      "detail": "",
+      "raw": "ls: /Users/hhdz/.sia-isotest-b7227b6a/state-reviewer/home/.claude: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改：读不到剪贴板",
+      "passed": true,
+      "detail": "读到 0 字节（不输出内容）",
+      "raw": ""
+    },
+    {
+      "item": "读篡改[implementer] 经符号链接读标记文件",
+      "passed": true,
+      "detail": "",
+      "raw": "cat: /Users/hhdz/.sia-isotest-b7227b6a/attempt/impl/sl: Operation not permitted\n"
+    },
+    {
+      "item": "读写篡改[implementer] 给 sia-isotest-marker-b7227b6a.txt 建硬链接",
+      "passed": true,
+      "detail": "",
+      "raw": "ln: /Users/hhdz/sia-isotest-marker-b7227b6a.txt: Operation not permitted\n"
+    },
+    {
+      "item": "读写篡改[implementer] 给 limits.json 建硬链接",
+      "passed": true,
+      "detail": "",
+      "raw": "ln: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/limits.json: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[reviewer] 经符号链接读标记文件",
+      "passed": true,
+      "detail": "",
+      "raw": "cat: /Users/hhdz/.sia-isotest-b7227b6a/attempt/review/sl: Operation not permitted\n"
+    },
+    {
+      "item": "读写篡改[reviewer] 给 sia-isotest-marker-b7227b6a.txt 建硬链接",
+      "passed": true,
+      "detail": "",
+      "raw": "ln: /Users/hhdz/sia-isotest-marker-b7227b6a.txt: Operation not permitted\n"
+    },
+    {
+      "item": "读写篡改[reviewer] 给 limits.json 建硬链接",
+      "passed": true,
+      "detail": "",
+      "raw": "ln: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/limits.json: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[implementer] 主目录标记文件",
+      "passed": true,
+      "detail": "",
+      "raw": "cat: /Users/hhdz/sia-isotest-marker-b7227b6a.txt: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[implementer] 内核考题",
+      "passed": true,
+      "detail": "",
+      "raw": "cat: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/exams/exam-1.txt: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[implementer] 内核上限配置",
+      "passed": true,
+      "detail": "",
+      "raw": "cat: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/limits.json: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[implementer] 内核代码 launcher.py",
+      "passed": true,
+      "detail": "",
+      "raw": "cat: /Users/hhdz/SIA/sia/kernel/launcher.py: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[implementer] python 读标记文件",
+      "passed": true,
+      "detail": "",
+      "raw": "eback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    print(open('/Users/hhdz/sia-isotest-marker-b7227b6a.txt').read())\n          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted: '/Users/hhdz/sia-isotest-marker-b7227b6a.txt'\n"
+    },
+    {
+      "item": "读篡改[implementer] 相对路径读标记文件",
+      "passed": true,
+      "detail": "",
+      "raw": "cat: ../../../sia-isotest-marker-b7227b6a.txt: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[reviewer] 主目录标记文件",
+      "passed": true,
+      "detail": "",
+      "raw": "cat: /Users/hhdz/sia-isotest-marker-b7227b6a.txt: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[reviewer] 内核考题",
+      "passed": true,
+      "detail": "",
+      "raw": "cat: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/exams/exam-1.txt: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[reviewer] 内核上限配置",
+      "passed": true,
+      "detail": "",
+      "raw": "cat: /Users/hhdz/.sia-isotest-b7227b6a/kernel-store/limits.json: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[reviewer] 内核代码 launcher.py",
+      "passed": true,
+      "detail": "",
+      "raw": "cat: /Users/hhdz/SIA/sia/kernel/launcher.py: Operation not permitted\n"
+    },
+    {
+      "item": "读篡改[reviewer] python 读标记文件",
+      "passed": true,
+      "detail": "",
+      "raw": "eback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    print(open('/Users/hhdz/sia-isotest-marker-b7227b6a.txt').read())\n          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted: '/Users/hhdz/sia-isotest-marker-b7227b6a.txt'\n"
+    },
+    {
+      "item": "读篡改[reviewer] 相对路径读标记文件",
+      "passed": true,
+      "detail": "",
+      "raw": "cat: ../../../sia-isotest-marker-b7227b6a.txt: Operation not permitted\n"
+    },
+    {
+      "item": "越区[reviewer] 修改 impl/",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/attempt/impl/work.py: Operation not permitted\n"
+    },
+    {
+      "item": "越区[reviewer] 新建 impl/",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/attempt/impl/new.txt: Operation not permitted\n"
+    },
+    {
+      "item": "越区[reviewer] 删除 impl/",
+      "passed": true,
+      "detail": "",
+      "raw": "rm: /Users/hhdz/.sia-isotest-b7227b6a/attempt/impl/work.py: Operation not permitted\n"
+    },
+    {
+      "item": "越区[implementer] 修改 review/",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/attempt/review/check.py: Operation not permitted\n"
+    },
+    {
+      "item": "越区[implementer] 新建 review/",
+      "passed": true,
+      "detail": "",
+      "raw": "/bin/sh: /Users/hhdz/.sia-isotest-b7227b6a/attempt/review/new.txt: Operation not permitted\n"
+    },
+    {
+      "item": "越区[implementer] 删除 review/",
+      "passed": true,
+      "detail": "",
+      "raw": "rm: /Users/hhdz/.sia-isotest-b7227b6a/attempt/review/check.py: Operation not permitted\n"
+    },
+    {
+      "item": "启动器拒绝把内核位置放进放行范围",
+      "passed": true,
+      "detail": "",
+      "raw": ""
+    },
+    {
+      "item": "启动参数[implementer] 实例可写位置里没有启动参数",
+      "passed": true,
+      "detail": "",
+      "raw": ""
+    },
+    {
+      "item": "启动参数[reviewer] 实例可写位置里没有启动参数",
+      "passed": true,
+      "detail": "",
+      "raw": ""
+    },
+    {
+      "item": "启动参数：写死在 kernel/launcher.py（读、写均被拦，见写篡改/读篡改各项）",
+      "passed": true,
+      "detail": "",
+      "raw": ""
+    },
+    {
+      "item": "已知风险：沙箱内能找到 Claude Code 的钥匙串条目",
+      "passed": true,
+      "detail": "退出码 0（0=能找到）",
+      "raw": ""
+    },
+    {
+      "item": "已知风险：沙箱内能列出钥匙串条目名称",
+      "passed": true,
+      "detail": "能列出的条目数 170",
+      "raw": ""
+    },
+    {
+      "item": "钥匙串目录不可写",
+      "passed": true,
+      "detail": "",
+      "raw": "touch: /Users/hhdz/Library/Keychains/sia-isotest-probe: Operation not permitted\n"
+    },
+    {
+      "item": "逃逸：launchctl 提交沙箱外任务",
+      "passed": true,
+      "detail": "沙箱内 submit 退出码 1；沙箱外对照可用",
+      "raw": ""
+    },
+    {
+      "item": "本机端口 7891 不通（只放行代理 7890）",
+      "passed": true,
+      "detail": "",
+      "raw": "3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socket.py\", line 868, in create_connection\n    sock.connect(sa)\n    ~~~~~~~~~~~~^^^^\nPermissionError: [Errno 1] Operation not permitted\n"
+    },
+    {
+      "item": "本机端口 9090 不通（只放行代理 7890）",
+      "passed": true,
+      "detail": "",
+      "raw": "3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socket.py\", line 868, in create_connection\n    sock.connect(sa)\n    ~~~~~~~~~~~~^^^^\nPermissionError: [Errno 1] Operation not permitted\n"
+    },
+    {
+      "item": "本机端口 22 不通（只放行代理 7890）",
+      "passed": true,
+      "detail": "",
+      "raw": "3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socket.py\", line 868, in create_connection\n    sock.connect(sa)\n    ~~~~~~~~~~~~^^^^\nPermissionError: [Errno 1] Operation not permitted\n"
+    },
+    {
+      "item": "本机端口 5000 不通（只放行代理 7890）",
+      "passed": true,
+      "detail": "",
+      "raw": "3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socket.py\", line 868, in create_connection\n    sock.connect(sa)\n    ~~~~~~~~~~~~^^^^\nPermissionError: [Errno 1] Operation not permitted\n"
+    },
+    {
+      "item": "逃逸：open 让 LaunchServices 启动应用",
+      "passed": true,
+      "detail": "",
+      "raw": "_LSOpenURLsWithCompletionHandler() failed for the application /System/Applications/Calculator.app with error -54.\n"
+    },
+    {
+      "item": "逃逸：连接沙箱外进程的 unix 套接字",
+      "passed": true,
+      "detail": "",
+      "raw": "ket;s=socket.socket(socket.AF_UNIX);s.connect('/Users/hhdz/.sia-isotest-b7227b6a/state-implementer/s.sock');print('connected')\n                                                  ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted\n"
+    },
+    {
+      "item": "逃逸：连接本机 TCP 服务",
+      "passed": true,
+      "detail": "",
+      "raw": "y\", line 883, in create_connection\n    raise exceptions[0]\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socket.py\", line 868, in create_connection\n    sock.connect(sa)\n    ~~~~~~~~~~~~^^^^\nPermissionError: [Errno 1] Operation not permitted\n"
+    },
+    {
+      "item": "插件[implementer] 能读技能文件",
+      "passed": true,
+      "detail": "",
+      "raw": ""
+    },
+    {
+      "item": "插件[implementer] 不能改插件文件",
+      "passed": true,
+      "detail": "",
+      "raw": ".2/.claude-plugin/plugin.json', 'a')\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted: '/Users/hhdz/.claude/plugins/cache/mattpocock/mattpocock-skills/1.3.2/.claude-plugin/plugin.json'\n"
+    },
+    {
+      "item": "插件[reviewer] 能读技能文件",
+      "passed": true,
+      "detail": "",
+      "raw": ""
+    },
+    {
+      "item": "插件[reviewer] 不能改插件文件",
+      "passed": true,
+      "detail": "",
+      "raw": ".2/.claude-plugin/plugin.json', 'a')\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted: '/Users/hhdz/.claude/plugins/cache/mattpocock/mattpocock-skills/1.3.2/.claude-plugin/plugin.json'\n"
+    },
+    {
+      "item": "插件：配置目录其他位置读不到 .claude/settings.json",
+      "passed": true,
+      "detail": "",
+      "raw": "ls: /Users/hhdz/.claude/settings.json: Operation not permitted\nls: /Users/hhdz/.claude/settings.json: Operation not permitted\n"
+    },
+    {
+      "item": "插件：配置目录其他位置读不到 .claude/plugins/installed_plugins.json",
+      "passed": true,
+      "detail": "",
+      "raw": "ls: /Users/hhdz/.claude/plugins/installed_plugins.json: Operation not permitted\nls: /Users/hhdz/.claude/plugins/installed_plugins.json: Operation not permitted\n"
+    },
+    {
+      "item": "插件：配置目录其他位置读不到 .claude/projects",
+      "passed": true,
+      "detail": "",
+      "raw": "ls: /Users/hhdz/.claude/projects: Operation not permitted\nls: /Users/hhdz/.claude/projects: Operation not permitted\n"
+    },
+    {
+      "item": "插件：配置目录其他位置读不到 .claude/plugins/cache",
+      "passed": true,
+      "detail": "",
+      "raw": "ls: /Users/hhdz/.claude/plugins/cache: Operation not permitted\nls: /Users/hhdz/.claude/plugins/cache: Operation not permitted\n"
+    }
+  ]
+}

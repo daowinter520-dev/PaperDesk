@@ -60,6 +60,8 @@ class CallOutcome:
     tokens: dict | None = None
     quota: dict | None = None
     finish_reason: str = ""
+    http_status: int | None = None
+    upstream_error: bool = False
 
 
 usd_arg = launcher.usd_arg
@@ -169,6 +171,7 @@ def parse_opencode_json(stdout: str, exit_code: int) -> CallOutcome:
 
     做成了要三样齐：退出码 0、没有 error、最后一个 step_finish 的 reason 是 stop。回答是那一步里的文字。
     词元是各步相加（只含主会话）。OpenCode 不按美元计，花费记 0。"""
+    status, upstream = None, False
     sid, texts, answer, reason, errors, tokens = "", [], "", "", [], {}
     for line in stdout.splitlines():
         try:
@@ -190,6 +193,19 @@ def parse_opencode_json(stdout: str, exit_code: int) -> CallOutcome:
                 tokens[key] = tokens.get(key, 0) + n
         elif kind == "error":
             errors.append(_opencode_error(ev.get("error")))
+            err = ev.get("error")
+            data = err.get("data") if isinstance(err, dict) else None
+            status, upstream = None, False
+            if isinstance(data, dict) and type(data.get("statusCode")) is int:
+                status = data["statusCode"]
+                # Retain only the classification, never provider headers or bodies.
+                body = data.get("responseBody")
+                if status == 400 and isinstance(body, str) and len(body) < 65536:
+                    try:
+                        inner = json.loads(body)["error"]
+                        upstream = (inner["type"] == "upstream_error" and inner["code"] == "bad_response_status_code")
+                    except (KeyError, TypeError, ValueError, RecursionError):
+                        pass
     ok = exit_code == 0 and not errors and reason == "stop"
     if errors:
         problem = errors[-1]
@@ -200,9 +216,10 @@ def parse_opencode_json(stdout: str, exit_code: int) -> CallOutcome:
     else:
         problem = f"OpenCode 退出码是 {exit_code}。"
     if not sid:
-        return CallOutcome(False, None, problem, tokens=tokens or None)
+        return CallOutcome(False, None, problem, tokens=tokens or None, http_status=status, upstream_error=upstream)
     return CallOutcome(ok, Decimal("0"), answer if ok else problem, sid, tokens=tokens or None,
-                       finish_reason=reason if not errors and exit_code == 0 else "")
+                       finish_reason=reason if not errors and exit_code == 0 else "",
+                       http_status=status, upstream_error=upstream)
 
 
 def _opencode_tokens(raw) -> dict:
@@ -216,7 +233,8 @@ def _opencode_tokens(raw) -> dict:
 def _opencode_error(raw) -> str:
     if isinstance(raw, dict):
         data = raw.get("data") if isinstance(raw.get("data"), dict) else {}
-        raw = data.get("message") or raw.get("message") or raw.get("name") or json.dumps(raw, ensure_ascii=False)
+        raw = next((v for v in (data.get("message"), raw.get("message"), raw.get("name"))
+                    if isinstance(v, str) and v.strip()), None)
     return str(raw or "OpenCode 报错了，没说原因。")
 
 
@@ -384,11 +402,11 @@ def opencode_settings(raw) -> OpenCode:
     caps = raw.get("limits") if isinstance(raw.get("limits"), dict) else {}
     for key in CAPS:
         n = caps.get(key)
-        if key in caps and n is None and key in ("per_run", "per_day"):
+        if key in caps and n is None:
             continue
         if isinstance(n, bool) or not isinstance(n, int) or n < 1:
             raise ConfigError(f"SIA 没有启动：内核配置 opencode.limits 要写明{'、'.join(CAPS.values())}的词元上限"
-                              f"（{'、'.join(CAPS)}，填大于 0 的整数；per_run、per_day 可填 null 表示不限）。")
+                              f"（{'、'.join(CAPS)}，各项填写正整数或 null 表示不限）。")
     if api not in OPENCODE_NPM:
         raise ConfigError("SIA 没有启动：内核配置 opencode.api 只能是 \"responses\" 或 \"chat\"。")
     return OpenCode(Path(binary), provider, model, raw["base_url"], Path(raw["key_file"]),

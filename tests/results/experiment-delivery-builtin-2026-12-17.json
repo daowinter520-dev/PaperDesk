@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-17",
+  "attempt": "a-0001",
+  "status": "succeeded",
+  "original_acceptance_unchanged": true,
+  "contract_hash": "88a4109f91dccf89b5e69216bf6ac9eb968fa967ab623d8479400e46353928f5",
+  "execution_digest": "18c1d3a47d22277617afe577ba7dc50424543fccd3b1c55e9a51960be8936091",
+  "checks": {
+    "targeted": 66,
+    "required_sia": 17,
+    "passed": true,
+    "full_kernel_suite": "not claimed passed"
+  },
+  "real_validation": {
+    "entrypoint": "sia experiment deliver 1",
+    "completed_by_builtin_pipeline": true,
+    "public_command_repeat_exit_code": 0,
+    "repeat_added_model_calls": 0,
+    "manual_export_scripts_used": false,
+    "original_report_unchanged": true
+  },
+  "delivery": {
+    "directory": "/mnt/e/lwy-1/prog/sia-master/.sia/experiment-delivery/automatic/a-0001",
+    "report": "/mnt/e/lwy-1/prog/sia-master/.sia/experiment-delivery/automatic/a-0001/REPORT.md",
+    "files": 14270,
+    "manifest_sha256": "7d8e25c28829869b2f1c2c8339eeb83cb47e009510ef4b803a04f7b6c4b951d2",
+    "report_digest": "ea12526dffc9bb57874e64c7072398df3ed68f7d12fc0b2f172145787ea3981a"
+  },
+  "manifest_files": 14270,
+  "counts": {
+    "capability_measurements": 180,
+    "capability_successes": 180,
+    "capability_warmups": 90,
+    "wrapper_measurements": 20,
+    "pause_measurements": 120,
+    "pause_pairs": 40
+  },
+  "unit_tests": {
+    "total": 135,
+    "failures": 0,
+    "skipped": 0
+  },
+  "calibration_200ms_compute_elapsed_percent": 0.4584638263436913,
+  "draft_cells_checked": 87,
+  "automatic_corrections": [
+    {
+      "location": "200ms/compute/elapsed_ratio",
+      "draft": "+1.46%",
+      "verified": 0.4584638263436913
+    },
+    {
+      "location": "prose/200ms/compute",
+      "draft": "+1.46",
+      "verified": 0.4584638263436913
+    }
+  ],
+  "money": {
+    "spent": "38.89226648",
+    "reservations": {},
+    "currency": "CNY",
+    "limit": "50"
+  },
+  "logical_model_calls": 116,
+  "implementation_sha256": {
+    "kernel/experiment_delivery.py": "e99b9b7fbd64518e5fe2fee2d5cf89e3298de8a43813edb40085d9ad05125671",
+    "kernel/experiment_report.py": "deb0a75577c8792646ba4aa2a7a4926c183f1eb80d52a5f7db1fd47ef8a8e954",
+    "kernel/experiments.py": "cbfc45b26e16a47f689f5d230a25a33bbb73096840875af7f12bbe2d6dbe9df2",
+    "kernel/experiment_cli.py": "656482c6c42882f47f10b271e36a62db73ea7dc8e95ab96c6553b7c4aab1e665"
+  }
+}

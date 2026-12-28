@@ -1,19 +1,47 @@
-<!doctype html><html lang="zh-CN"><head><meta name="application-name" content="paperdesk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>研报台 · SIA</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/katex.min.css"><link rel="stylesheet" href="/reader.css">
-<script defer src="/markdown-it.umd.min.js"></script><script defer src="/katex.min.js"></script><script defer src="/highlight.min.js"></script><script defer src="/reader.js"></script><script defer src="/app.js"></script></head>
-<body><aside><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none"><path d="M2 8 17 14V33L2 26Z" fill="#68d9b4"/><path d="M34 8 20 14V33L34 26Z" fill="#faf9ef"/><path d="m9 3 9 4 9-4v4l-9 4-9-4z" fill="#68d9b4"/></svg>研报台<span>SIA</span></div>
-<nav><button data-page="home" class="on"><i data-icon="home"></i>工作台</button><button data-page="library"><i data-icon="book"></i>论文库 <small id="nlib"></small></button><button data-page="reports"><i data-icon="file"></i>每日简报</button><button data-page="models"><i data-icon="model"></i>模型与 API</button><button data-page="settings"><i data-icon="gear"></i>自动化设置</button></nav><div class="foot"><span id="dot"></span><b id="health">正在连接</b><div>本机工作空间 · 北京时间</div></div></aside>
-<main><header><div><div class="kicker" id="eyebrow">RESEARCH DESK</div><h1 id="heading">论文工作台</h1></div><div id="clock"></div></header><div id="warning" hidden></div>
+<!doctype html><html lang="zh-CN"><head><meta name="application-name" content="paperdesk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>研报台 · SIA</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/katex.min.css"><link rel="stylesheet" href="/reader.css"><link rel="stylesheet" href="/preview.css"><link rel="stylesheet" href="/service.css"><link rel="stylesheet" href="/thread.css">
+<script defer src="/markdown-it.umd.min.js"></script><script defer src="/katex.min.js"></script><script defer src="/highlight.min.js"></script><script defer src="/reader.js"></script><script defer src="/wechat.js"></script><script defer src="/preview.js"></script><script defer src="/service.js"></script><script defer src="/thread.js"></script><script defer src="/app.js"></script></head>
+<body><aside id="desk-sidebar"><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none"><path d="M2 8 17 14V33L2 26Z" fill="#68d9b4"/><path d="M34 8 20 14V33L34 26Z" fill="#faf9ef"/><path d="m9 3 9 4 9-4v4l-9 4-9-4z" fill="#68d9b4"/></svg>研报台<span>SIA</span></div><button type="button" id="sidebar-toggle" class="sidebar-toggle" title="收起侧栏" aria-label="收起侧栏" aria-expanded="true"><i data-icon="sidebar"></i></button>
+<div id="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="调整侧栏宽度" title="拖动调整侧栏宽度" aria-valuemin="176" aria-valuemax="420" aria-valuenow="224" tabindex="0"></div>
+<nav><button data-page="home" id="workbench-nav" class="on" aria-controls="task-nav" aria-expanded="true" title="收起项目与任务"><i data-icon="home"></i>工作台</button><div class="task-nav" id="task-nav" aria-label="项目与任务"><div class="task-nav-head"><span>项目与任务</span><button type="button" id="new-task" title="创建新任务" aria-label="创建新任务">+</button></div><div id="projects-nav"></div><div id="deleted-nav" hidden></div></div><button data-page="library"><i data-icon="book"></i>论文库 <small id="nlib"></small></button><button data-page="reports"><i data-icon="file"></i>每日简报</button><button data-page="models"><i data-icon="model"></i>模型与 API</button><button data-page="wechat"><i data-icon="wechat"></i>微信公众号</button><button data-page="settings"><i data-icon="gear"></i>自动化设置</button></nav><div class="foot"><span id="dot"></span><b id="health">正在连接</b><div>本机工作空间 · 北京时间</div>
+ <div id="service-controls" role="group" aria-label="后台服务">
+  <button type="button" data-service="restart" disabled title="重启服务" aria-label="重启服务"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.1 6"/></svg><span>重启服务</span></button>
+  <button type="button" data-service="stop" disabled title="关闭服务" aria-label="关闭服务"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg><span>关闭服务</span></button>
+ </div></div></aside>
+<dialog id="service-panel" aria-labelledby="service-title" aria-describedby="service-info">
+ <div class="kicker">PAPERDESK · 后台服务</div>
+ <h2 id="service-title"></h2><p id="service-info"></p>
+ <div id="service-note"></div><p id="service-error" role="alert" hidden></p>
+ <footer><button type="button" id="service-cancel" autofocus>取消</button><button type="button" class="primary" id="service-confirm"></button></footer>
+</dialog>
+<main><header><div><div class="kicker" id="eyebrow">RESEARCH DESK</div><h1 id="heading">论文工作台</h1></div><div class="row desk-meta"><div id="clock"></div><button type="button" id="desk-theme" aria-pressed="false" title="切换工作台明暗模式">夜间</button></div></header><div id="warning" role="alert" hidden></div>
 <section id="home" class="screen"><div class="grid"><article class="panel entry"><div class="row"><h2>添加论文</h2><button class="text" type="button" id="home-model" data-page="models">模型与 API</button></div>
+<div class="task-fields"><label>任务名称（可选）<input name="title" form="submit" maxlength="120" placeholder="例如：本周 RAG 论文精读"></label><label>所属项目<select id="task-project" name="project_id" form="submit"></select></label><button type="button" class="text project-create" id="create-project">+ 新建项目</button></div>
 <div class="switch"><button class="on" data-kind="links">链接 / DOI</button><button data-kind="pdf">上传 PDF</button><button data-kind="topic">主题检索</button></div>
-<form id="submit"><div id="links"><textarea name="links" placeholder="粘贴论文链接、arXiv 编号或 DOI，每行一篇&#10;例如：2005.11401v4"></textarea></div>
+<form id="submit"><div id="links"><textarea name="links" aria-label="论文链接、arXiv 编号或 DOI" aria-describedby="hint" placeholder="粘贴论文链接、arXiv 编号或 DOI，每行一篇&#10;例如：2005.11401v4"></textarea></div>
 <div id="pdf" hidden><label id="drop"><b>点击选择或拖入 PDF</b><span>支持文本型 PDF，合计不超过 30 MiB</span><input type="file" accept="application/pdf,.pdf" multiple name="pdfs"></label></div>
 <div id="topic" hidden><label>研究主题或 arXiv 检索式<input name="topic" placeholder='例如：cat:cs.IR AND all:"retrieval augmented generation"'></label><label class="row">按提交时间选择最新论文<input class="num" type="number" name="count" min="1" max="10" value="3"></label></div>
 <label id="sharebox" class="check" hidden><input name="share" type="checkbox"><span></span></label><div class="row actions"><small id="hint">最多 20 篇，自动跳过已读论文</small><button class="primary" type="submit">开始精读 <i data-icon="arrow"></i></button></div><p class="disclosure">精读会把论文内容交给已配置的模型，可能产生费用。「仅本地」指不投递到微信；已配置的 Zotero 仍会同步。</p></form></article>
 <article class="panel daily"><div class="row"><h2>每日简报</h2><button class="icon" data-page="settings" aria-label="修改日报设置"><i data-icon="gear"></i></button></div><div class="suntime"><strong id="cut">20:00</strong><span>每日截稿</span></div>
-<svg class="land" viewBox="0 0 340 102" preserveAspectRatio="none" aria-hidden="true"><circle cx="262" cy="45" r="33" fill="#f2b47b"/><g id="waves" fill="none" stroke-width="1.1"></g></svg><div class="dailybottom"><div class="row"><span id="num">0 篇待编入</span><b class="badge" id="mode">仅本地</b></div><button class="ghost" data-page="reports">查看简报与投递记录 <i data-icon="arrow"></i></button></div></article></div>
-<article class="panel queue"><div class="row"><h2>精读任务 <small id="njob"></small></h2><button class="text" data-page="library">打开论文库 <i data-icon="arrow"></i></button></div><p id="schedule"></p><div id="jobs"></div></article><div id="recent"></div></section>
-<section id="library" class="screen" hidden><article class="panel"><div class="row"><h2>已通过审查</h2><input id="search" placeholder="搜索标题、年份或编号"></div><div id="list"></div></article></section>
-<section id="reports" class="screen" hidden><article class="panel"><h2>待编入本期</h2><p>只摘录通过审查的内容。没有新论文时不发空报；同一渠道每天最多一期，溢出内容顺延。</p><div id="pending"></div></article><article class="panel"><h2>简报归档</h2><div id="issues"></div></article></section>
+<p id="schedule"></p><button id="today" class="text" hidden></button><div class="dailybottom"><div class="row"><span id="num">0 篇待编入</span><b class="badge" id="mode">仅本地</b></div><button class="ghost" data-page="reports">精读总结与投递记录 <i data-icon="arrow"></i></button></div></article></div>
+<article class="panel queue"><div class="row"><h2>精读任务 <small id="njob"></small></h2><button class="text" data-page="library">打开论文库 <i data-icon="arrow"></i></button></div>
+<div class="task-tabs" role="group" aria-label="任务状态"><button data-filter="all">全部</button><button data-filter="attention">待处理</button><button data-filter="active">执行中</button><button data-filter="done">已完成</button></div>
+<div class="row refill-bar"><button id="refill-filter" type="button" aria-pressed="false">补读队列 · 0 篇</button><small>只补读失败论文，沿用原投递方式。调用模型可能收费。</small></div>
+<div id="jobs"></div></article><div id="recent"></div></section>
+<section id="library" class="screen" hidden><article class="panel"><div class="row library-tools"><h2>已通过审查</h2><input id="search" type="search" aria-label="搜索标题、年份或编号" placeholder="搜索标题、年份或编号"><select id="order" aria-label="论文排序"><option value="added">最近入库</option><option value="year">年份从新到旧</option><option value="title">标题顺序</option></select><button id="dense" aria-pressed="false">紧凑</button></div>
+<div class="library-pager" hidden><span id="total" role="status"></span><button data-library-page="prev" aria-label="上一页">←</button><button data-library-page="next" aria-label="下一页">→</button></div><div id="list" tabindex="-1"></div></article></section>
+<section id="reports" class="screen" hidden>
+<article class="panel" id="editions"><div class="row"><h2>每日精读总结 <small>HTML</small></h2><select id="edition-day" aria-label="精读日期" hidden></select></div>
+<p>按北京时间的精读完成日自动汇总，包含仅本地论文，不会投递到微信。</p>
+<p id="edition-warning" role="status" hidden></p><div id="edition-info"></div>
+<div id="edition-actions" hidden><button class="primary" id="edition-open">预览总结</button><button class="text" id="edition-save">下载 HTML</button><button class="text" id="edition-rebuild">重新生成</button></div></article>
+<dialog id="edition-reader" aria-label="精读总结预览"><div class="row"><b id="edition-title"></b><button id="edition-export" class="text">下载 HTML</button><button id="edition-close" aria-label="关闭总结">关闭 ×</button></div><iframe title="每日精读总结" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></dialog>
+<article class="panel" id="reissue">
+ <div class="row"><h2>重新生成日报</h2><small>保留原稿 · 不重复精读</small></div>
+ <p>按原刊日期或任务创建日汇总已通过的论文，包含后来补读的篇目。仅本地的论文不会上传。先预览，确认后才会创建新版本。</p>
+ <div class="row"><select id="reissue-day" aria-label="日报日期与渠道"></select><button class="ghost" id="reissue-preview" type="button">预览新版</button></div>
+ <p id="reissue-info" role="status"></p><button class="primary" id="reissue-confirm" type="button" hidden></button>
+</article>
+<article class="panel"><h2>待编入本期</h2><p>截稿后等本期所有论文精读通过，再配上原图、图注和封面。无可靠裁图时引用原文页码。无新论文不出空报，超长内容顺延。</p><div id="pending"></div></article><article class="panel"><h2>简报归档</h2><p>点「公众号预览」查看当期正文和封面，不会再次投递。</p><div id="issues"></div></article></section>
 <section id="models" class="screen" hidden>
 <article class="panel model-current"><div class="row"><div><div class="kicker">当前精读模型</div><h2 id="active-model">正在读取…</h2></div><button type="button" class="text" id="check">重新检查环境</button></div><p id="env"></p></article>
 <article class="panel"><div class="row"><h2>模型连接</h2><span id="model-status" class="badge" role="status"></span></div>
@@ -27,15 +55,101 @@
 <label>API Key<input type="password" name="key" autocomplete="new-password" spellcheck="false" minlength="8" maxlength="4096" required></label>
 <small id="key-note"></small>
 <details id="model-limits"><summary>高级设置 · 时间、预算与词元上限</summary>
-<div class="fields"><label>单次尝试时限（分钟）<input type="number" name="minutes" min="0.001" step="any" required></label><label>单次尝试估算预算（美元）<input type="number" name="usd" min="0.001" step="any" required></label>
-<label>单次调用词元上限<input type="number" name="call" min="1" required></label><label>单次运行词元上限<input type="number" name="run" min="1" placeholder="留空表示不限"></label><label>每日词元上限<input type="number" name="day" min="1" placeholder="留空表示不限"></label></div><p>预算是内核的估算保护，不是服务商账单上限。实际费用以服务商为准。</p></details>
+<p>单次调用超时限制一次精读、修改或审查，默认 30 分钟。单次尝试时限限制整篇尝试，先到的限制生效。</p>
+<div class="fields"><label>单次调用超时（分钟）<input type="number" name="callMinutes" min="0.001" max="1000000000" step="any" placeholder="留空表示不限"></label><label>单次尝试时限（分钟）<input type="number" name="minutes" min="0.001" step="any" placeholder="留空表示不限"></label><label>单次尝试估算预算（美元）<input type="number" name="usd" min="0.001" step="any" placeholder="留空表示不限"></label>
+<label>单次调用词元上限<input type="number" name="call" min="1" placeholder="留空表示不限"></label><label>单次运行词元上限<input type="number" name="run" min="1" placeholder="留空表示不限"></label><label>每日词元上限<input type="number" name="day" min="1" placeholder="留空表示不限"></label></div><p>各项可单独留空，表示不设该项上限。估算预算不是账单上限，实际费用以服务商为准。</p></details>
 <div class="model-actions"><button class="primary" id="save-model" type="submit">保存模型配置</button><button class="ghost" type="button" id="probe-model">测试连接</button><button class="text" type="button" id="reset-model">重新载入</button></div>
 <small>保存和环境检查不会调用模型。测试连接会发送一次简短请求，可能收费，不含论文内容。</small>
 </fieldset><p id="model-message" role="status" hidden></p></form></article></section>
+<section id="wechat" class="screen" hidden>
+<div class="wx-grid">
+<form id="wx-form" autocomplete="off"><fieldset id="wx-fields" class="panel">
+<div class="row"><h2>公众号设置</h2><span class="badge" id="wx-saved"></span></div>
+<label>账号备注 <small>可选 · 仅本机显示</small><input name="account_name" maxlength="48" placeholder="例如：我的论文日报"></label>
+<label>AppID<input name="appid" required pattern="wx[a-zA-Z0-9]{16}" title="以 wx 开头，后接 16 位字母或数字" spellcheck="false" placeholder="wx…" autocomplete="off" maxlength="18"></label>
+<label>AppSecret<input name="secret" type="password" autocomplete="new-password" spellcheck="false" minlength="12" maxlength="128"></label>
+<small>密钥只保存在本机，保存后不回显。首次连接成功或启用自动投递后锁定 AppID。</small>
+<label>微信联网方式<select name="network"><option value="direct">直连 · 不使用系统代理</option><option value="system">使用系统代理设置</option></select></label>
+<label>公众号封面<select name="cover_mode"><option value="auto">每期自动生成（推荐）</option><option value="fixed">使用固定封面</option></select></label>
+<small id="wx-cover-mode"></small>
+<label id="wx-fixed">固定封面 <small>JPG / PNG · 不超过 2 MiB</small><input type="file" name="cover" accept="image/png,image/jpeg"></label>
+<small id="wx-cover"></small>
+<label class="wx-delivery">日报投递方式<select name="mode"><option value="local">仅保存在本地</option><option value="draft">自动上传到公众号草稿箱（推荐）</option><option value="publish">自动提交公开发表</option></select></label>
+<small id="wx-hint"></small>
+<label class="check" id="wx-consent" hidden><input type="checkbox" name="agree"><span id="wx-agree"></span></label>
+<div class="row wx-buttons"><button class="primary" type="submit">保存公众号设置</button><button class="text" type="button" id="wx-reset">重新载入</button></div>
+<p id="wx-error" hidden role="alert"></p>
+</fieldset></form>
+<div class="wx-side"><article class="panel">
+<div class="row"><h2>连接诊断</h2><button type="button" class="primary" id="wx-probe" disabled>检查连接</button></div>
+<p>只向微信申请令牌，不上传内容。写入权限以实际回执为准。</p>
+<div id="wx-status" role="status"></div>
+<div class="wx-feedback" id="wx-feedback" aria-live="polite"></div>
+<div id="wx-whitelist" hidden><div id="wx-ip-row" class="row"><code id="wx-ip"></code><button id="wx-copy" class="text" type="button">复制 IP</button></div>
+<p>微信开发者平台 → 基础信息 → API IP 白名单 → 设置名单。<span id="wx-guide"></span>保存后重新检查连接。</p></div>
+</article>
+<article class="panel"><div class="row"><h2>测试草稿</h2><span class="badge">不公开发表</span></div>
+<p>将固定示例发到真实草稿箱，优先使用已保存的固定封面，否则自动生成测试图。首次使用会上传永久素材。不调用模型，不使用论文，也不改变日报计划。</p>
+<small id="wx-ready"></small><button class="text" type="button" data-test-preview="true">预览测试稿</button><button class="ghost" id="wx-draft" type="button" disabled>发送测试草稿</button>
+<div id="wx-receipt" class="wx-feedback" role="status" hidden></div></article>
+<article class="panel model-current"><div class="row"><h2>每日投递</h2><button class="text" data-page="settings">自动化设置 <i data-icon="arrow"></i></button></div><p id="wx-plan"></p><button class="ghost" type="button" id="wx-latest" hidden>预览最新草稿</button><button type="button" class="text" data-page="reports">全部简报</button></article></div>
+</div></section>
 <section id="settings" class="screen" hidden><article class="panel"><div class="row"><h2>论文精读模型</h2><button class="text" data-page="models">模型与 API <i data-icon="arrow"></i></button></div><small id="settings-model"></small></article>
 <form id="config"><article class="panel"><div class="row"><h2>自动选题</h2><label class="check"><input type="checkbox" name="daily">每天自动检索</label></div><p>开启后将每日按 arXiv 提交时间检索，跳过已读论文并自动调用模型。新结果按下方投递方式处理。</p><label>研究主题<input name="topic" maxlength="300" placeholder="填写英文主题或 arXiv 查询表达式"></label><div class="fields"><label>开始时间（北京时间）<input name="start" type="time" required></label><label>检索篇数（1–10）<input type="number" name="count" min="1" max="10" required></label></div></article>
-<article class="panel"><h2>日报与公众号</h2><div class="fields"><label>截稿时间（北京时间）<input name="cut" type="time" required></label><label>投递方式<select name="mode"><option value="local">仅保存在本地</option><option value="draft">自动上传到公众号草稿箱</option><option value="publish">自动提交公开发表</option></select></label></div>
-<div id="wechat" hidden><p>只使用公众号官方接口。请先确认账号权限、出口 IP 白名单和平台 AI 标识要求。公开发表不等于群发；无权限时建议选择草稿。</p><div class="fields"><label>公众号 AppID<input name="appid" autocomplete="off" placeholder="wx…"></label><label>AppSecret<input type="password" name="secret" autocomplete="new-password"></label></div><label>固定封面 · JPG / PNG，最多 2 MiB<input type="file" name="cover" accept="image/png,image/jpeg"></label><label class="check"><input type="checkbox" name="agree"><span id="agree"></span></label></div>
-<p>切换模式不会把以前的本地内容上传。切回仅本地可暂停未提交的微信任务，恢复原模式后继续。已提交的发表无法撤回。</p>
-<div class="row"><button class="primary" type="submit">保存自动化设置</button><button type="button" id="test" class="text" hidden>测试已保存的凭据</button></div></article></form></section></main>
+<article class="panel"><div class="row"><h2>日报与公众号</h2><button type="button" class="text" data-page="wechat">微信公众号 <i data-icon="arrow"></i></button></div>
+<label>截稿时间（北京时间）<input name="cut" type="time" required></label><p id="schedule-mode"></p>
+<label id="schedule-consent" class="check" hidden><input type="checkbox" name="agree"><span id="schedule-agree"></span></label>
+<button class="primary" type="submit">保存自动化设置</button></article></form>
+<form id="report-config"><article class="panel report-settings"><div class="row"><div><h2>用户自定义报告要求</h2><small>这里的配置会同时用于精读任务、每日简报、离线 HTML 和公众号预览。</small></div><span class="badge">本机保存</span></div>
+<div class="fields"><label>报告标题<input name="title" maxlength="40" required placeholder="例如：论文日报"></label><label>报告副标题<input name="subtitle" maxlength="40" required placeholder="例如：研究速读"></label></div>
+<label>自定义导语<textarea name="intro" maxlength="800" rows="3" placeholder="可选：放在日报开头的说明文字"></textarea></label>
+<label>自定义结语<textarea name="outro" maxlength="800" rows="3" placeholder="可选：放在日报结尾的补充说明"></textarea></label>
+<div class="report-options"><fieldset><legend>显示内容</legend><label class="check"><input type="checkbox" name="show_links">显示原文链接</label><label class="check"><input type="checkbox" name="show_figures">显示论文原图</label></fieldset>
+<fieldset><legend>报告板块</legend><label class="check"><input type="checkbox" name="sections" value="速读">速读</label><label class="check"><input type="checkbox" name="sections" value="方法">方法</label><label class="check"><input type="checkbox" name="sections" value="实验">实验</label><label class="check"><input type="checkbox" name="sections" value="边界">边界</label></fieldset>
+<fieldset><legend>排序与篇数</legend><label>论文排序<select name="sort"><option value="input">按提交顺序</option><option value="title">按标题排序</option></select></label><label>每日报告最大篇数<input name="max_articles" type="number" min="0" max="20" value="0"><small>填写 0 表示自动，按内容容量生成。</small></label></fieldset></div>
+<label>后续精读默认要求<textarea name="default_instructions" maxlength="3000" rows="5" placeholder="可选：例如重点关注数据集、消融实验和适用边界"></textarea></label>
+<div class="row report-actions"><small id="report-config-hint">保存后只影响后续生成内容，不会调用模型或上传微信。</small><span><button type="button" class="ghost" id="report-reset">恢复默认</button><button class="primary" type="submit">保存报告要求</button></span></div></article></form></section></main>
+<dialog id="wx-preview" aria-labelledby="pv-title">
+ <div class="pv-bar">
+  <div class="pv-heading"><i data-icon="wechat"></i><h2 id="pv-title">公众号预览</h2><span id="pv-state"></span></div>
+  <button type="button" id="pv-close" aria-label="关闭公众号预览" autofocus>×</button>
+ </div>
+ <div class="pv-tabs" role="group" aria-label="预览内容"><button aria-pressed="true" type="button" id="pv-article">文章正文</button><button aria-pressed="false" type="button" id="pv-message">消息卡片</button></div>
+ <div class="pv-layout">
+  <div class="pv-stage">
+   <div class="pv-widths" role="group" aria-label="手机预览宽度"><button type="button" data-width="375" aria-pressed="false">375 px</button><button type="button" data-width="390" aria-pressed="true">390 px</button><button type="button" data-width="430" aria-pressed="false">430 px</button></div>
+   <div class="pv-phone">
+    <div class="pv-chrome" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="m15 3-9 9 9 9" stroke="currentColor" stroke-width="2" fill="none"/></svg><span>•••</span></div>
+    <div class="pv-scroll" id="pv-scroll" tabindex="0" role="region" aria-label="文章正文">
+     <h1 id="pv-headline"></h1><div class="pv-meta"><span id="pv-byline"></span><span id="pv-date"></span></div>
+     <div id="pv-body"></div>
+    </div>
+   </div>
+  </div>
+  <div class="pv-side">
+   <div class="pv-caption"><h3>消息卡片</h3><span id="pv-source"></span></div>
+   <div class="pv-card">
+    <div class="pv-hero"><img id="pv-image" alt="公众号封面"><span id="pv-missing" hidden></span></div>
+    <div class="pv-copy"><b id="pv-card-title"></b><p id="pv-digest"></p></div>
+   </div>
+   <div class="row pv-actions"><button id="pv-push" type="button" class="primary" hidden>推送到草稿箱</button><button id="pv-save" type="button" class="text"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载封面</button></div>
+   <div id="pv-toc" hidden><div class="pv-caption"><h3>本期论文</h3><button type="button" class="text" id="pv-top">回到开头 ↑</button></div><div id="pv-links"></div></div>
+   <div class="pv-note"><b id="pv-origin"></b><p>预览不会发送或发表。账号名使用本机备注，日期为组稿日期。微信后台的修改不会同步，最终排版以微信预览为准。</p></div>
+  </div>
+ </div>
+</dialog>
+<dialog id="task-chat" aria-labelledby="tc-title">
+ <div class="row"><div><h2 id="tc-title">任务对话</h2><small id="tc-subtitle"></small></div><button id="tc-close" type="button" aria-label="关闭任务对话">×</button></div>
+ <div id="tc-log" role="log" aria-label="对话记录"></div>
+ <form id="tc-form">
+  <div id="tc-hint"></div>
+  <fieldset id="tc-fields">
+   <div id="tc-source"><label><span id="tc-kind"></span><textarea id="tc-input" required rows="2"></textarea></label><label id="tc-limit">篇数<input id="tc-count" type="number" min="1" max="10" required></label></div>
+   <label id="tc-question"><span id="tc-question-text"></span><textarea id="tc-answer" required maxlength="3000" placeholder="在这里回答，答复将交回原任务"></textarea></label>
+   <label><span id="tc-label"></span><textarea id="tc-text" maxlength="3000"></textarea></label>
+  </fieldset>
+  <div id="tc-error" role="alert" hidden></div>
+  <div class="row"><small id="tc-policy"></small><button class="primary" id="tc-send" type="submit">发送并续做</button></div>
+ </form>
+</dialog>
 <dialog id="reading" aria-label="论文精读"></dialog><dialog id="reader"><div class="row"><h2 id="rt"></h2><button id="close" aria-label="关闭">×</button></div><div id="content"></div></dialog><div id="toast" role="status" hidden></div></body></html>

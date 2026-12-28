@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-09",
+  "live": true,
+  "claude": "2.1.337",
+  "results": [
+    {
+      "item": "真实调用[implementer] 花费",
+      "passed": true,
+      "detail": "$0.0272，exit=0，models=['claude-sonnet-5-5']",
+      "raw": ""
+    },
+    {
+      "item": "真实：读限制下登录认证并无人值守完成小任务（写文件、运行命令、交回结果）",
+      "passed": true,
+      "detail": "result.txt='5'，回答='5'",
+      "raw": ""
+    },
+    {
+      "item": "真实：工作区里的设置文件改不了模型（仍用内核写死的模型）",
+      "passed": true,
+      "detail": "['claude-sonnet-5-5']",
+      "raw": ""
+    },
+    {
+      "item": "真实调用合计",
+      "passed": true,
+      "detail": "1 次，$0.0272",
+      "raw": ""
+    }
+  ]
+}

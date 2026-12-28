@@ -3,7 +3,7 @@
 内核配置放在 SIA 主目录的 kernel/config.json，由用户本人填写；SIA 的编排部分和
 智能体都写不到这里（沙箱的写规则把整个内核存储列为受保护位置）。
 
-两项资源上限必填，不提供默认值（规格 #1 验收条件 10）：
+两项资源上限必须显式配置。单一 OpenCode 实例可用 null 取消对应上限：
 - per_attempt_usd：每次尝试的花费上限（美元，按公开价折算的兜底数）；
 - per_attempt_minutes：每次尝试的时长上限（分钟，只算真正在跑的时间，叫停期间不算）。
 
@@ -74,6 +74,14 @@ def agent_of(raw: dict):
     return {**agent, "opencode": raw["opencode"]} if isinstance(agent, dict) and "opencode" in raw else agent
 
 
+def call_timeout(raw: dict, optional: bool) -> float:
+    # Missing (legacy) and explicit null (unbounded single OpenCode invocation) differ.
+    value = raw.get("call_timeout_seconds", DEFAULT_CALL_TIMEOUT_SECONDS)
+    if optional and value is None:
+        return float("inf")
+    return float(_positive(value) or DEFAULT_CALL_TIMEOUT_SECONDS)
+
+
 def load(path: Path) -> KernelConfig:
     try:
         raw = json.loads(path.read_text()) if path.exists() else {}
@@ -83,22 +91,27 @@ def load(path: Path) -> KernelConfig:
         raw = {}
     limits = raw.get("limits") if isinstance(raw.get("limits"), dict) else {}
 
+    agent = agent_of(raw)
+    # 只有单一 OpenCode 配置可取消尝试上限；其他适配器可能需要向命令行传递有限预算。
+    optional = isinstance(agent, dict) and agent.get("adapter") == "opencode" and "slots" not in agent
     values, missing = {}, []
     for key in REQUIRED:
+        if optional and key in limits and limits[key] is None:
+            # 保持剩余时间、余额的减法和比较语义；配置文件始终使用标准 JSON null。
+            values[key] = Decimal("Infinity")
+            continue
         v = _positive(limits.get(key))
         if v is None:
             missing.append(key)
         values[key] = v
     if missing:
         lines = [f"SIA 没有启动：资源上限还没填完整。SIA 不替你定上限，请在 {path} 的 \"limits\" 里填上："]
+        requirement = "大于 0 的数字或 null（不限）" if optional else "大于 0 的数字"
         for key in missing:
             plain, unit = REQUIRED[key]
-            lines.append(f"  - {plain}（{key}）：{unit}；必须是大于 0 的数字。")
+            lines.append(f"  - {plain}（{key}）：{unit}；必须是{requirement}。")
         raise ConfigError("\n".join(lines))
 
-    # 智能体适配也必须写明，不默认用真实的 Claude Code（那会花钱）。
-    agent = agent_of(raw)
-    timeout = _positive(raw.get("call_timeout_seconds"))
     code_dir = raw.get("sia_code_dir")
     parallel = raw.get("parallel_attempts", 1)
     if isinstance(parallel, bool) or not isinstance(parallel, int) or parallel < 1:
@@ -111,7 +124,7 @@ def load(path: Path) -> KernelConfig:
     return KernelConfig(
         limits=Limits(values["per_attempt_usd"], values["per_attempt_minutes"] * 60),
         agent=agent,
-        call_timeout_seconds=float(timeout) if timeout else float(DEFAULT_CALL_TIMEOUT_SECONDS),
+        call_timeout_seconds=call_timeout(raw, optional),
         sia_code_dir=Path(code_dir) if code_dir else None,
         parallel_attempts=parallel,
         plan_limits=_plan_limits(raw),

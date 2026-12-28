@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-17",
+  "user_authorized": true,
+  "target_thread": "6b0e6f3c-5580-83e9-a613-4f00966f03ac",
+  "target_title": "Agent沙箱运行方式",
+  "status": "sent_and_verified_in_target_history",
+  "message_file": "tests/results/cairn-gpt-sync-message-2026-12-17.md",
+  "message_sha256": "7f1409b7a69aefde53fbac3526453a076fe51af3dafea9496496135519daf4f2",
+  "new_experiment_started": false,
+  "sia_model_calls": 0,
+  "target_latest_turn_status": "completed"
+}

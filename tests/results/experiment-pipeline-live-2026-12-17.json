@@ -1,0 +1,100 @@
+{
+  "status": "succeeded",
+  "done_gate": "",
+  "digest": "18c1d3a47d22277617afe577ba7dc50424543fccd3b1c55e9a51960be8936091",
+  "contract_hash": "88a4109f91dccf89b5e69216bf6ac9eb968fa967ab623d8479400e46353928f5",
+  "acceptance_error": "",
+  "cases": 24,
+  "missing_cases": [],
+  "verified_files": 13721,
+  "errors": [],
+  "unit_tests": {
+    "total": 135,
+    "by_module": {
+      "test_capability_bench": 48,
+      "test_remote_execution": 27,
+      "test_layers": 2,
+      "test_pause_tradeoff": 58
+    },
+    "failures": 0,
+    "skipped": 0
+  },
+  "pause_analysis": {
+    "status": "passed",
+    "batch_status": "passed",
+    "report": "/home/daowinter/.sia-exp/work/a-0001/evidence/job-0030/artifacts/analysis-input/REPORT.md",
+    "successful_pairs": 40,
+    "baseline_quality": "passed"
+  },
+  "money": {
+    "spent": "38.53531544",
+    "reservations": {}
+  },
+  "latest_environment": {
+    "platform": "linux",
+    "cpu_count": 20,
+    "observed_at": "2026-12-17T00:38:20.484477+00:00",
+    "memory": {
+      "MemTotal": 8161959936,
+      "MemAvailable": 7117082624,
+      "SwapTotal": 2147483648,
+      "SwapFree": 2147483648
+    },
+    "kvm_present": true,
+    "node": {
+      "ok": true,
+      "vms_total": 0,
+      "fenced": false,
+      "jail": true
+    },
+    "windows_available_mib": 1597.5,
+    "windows_memory_source": "GlobalMemoryStatusEx",
+    "windows_observed_at": "2026-12-17T00:38:20.1532807Z",
+    "ready": false,
+    "reason": "Windows 可用内存不足3 GiB；请释放内存后续做"
+  },
+  "date": "2026-12-17",
+  "attempt": "a-0001",
+  "formal_experiments_passed": true,
+  "formal_measurements": {
+    "capability": {
+      "measured": 180,
+      "successful": 180,
+      "warmups": 90,
+      "wrapper": 20
+    },
+    "pause": {
+      "measured": 120,
+      "successful": 120,
+      "valid_pairs": 40
+    }
+  },
+  "checks": {
+    "targeted": {
+      "tests": 49,
+      "passed": true,
+      "run_date": "2026-12-16"
+    },
+    "sia": {
+      "tests": 17,
+      "passed": true,
+      "run_date": "2026-12-16"
+    }
+  },
+  "full_kernel_suite": "not claimed passed",
+  "report_errata": {
+    "200ms_compute_elapsed_overhead_percent": 0.4584638263436913,
+    "original_report_percent": 1.46,
+    "verified_report_percent": 0.46,
+    "original_evidence_unchanged": true
+  },
+  "delivery": {
+    "directory": ".sia/experiment-delivery/a-0001",
+    "verified_files": 13777,
+    "bytes": 748953190,
+    "all_checksums_verified": true,
+    "report_links_verified": true,
+    "report": "REPORT-VERIFIED.md",
+    "original_report_unchanged": true
+  }
+}

@@ -1,0 +1,17 @@
+#service-controls{display:flex;gap:6px;margin:13px -7px 0;color:#deeee9}
+#service-controls button{flex:1;gap:4px;padding:8px 1px;transition:background-color .15s;font-size:12px;line-height:1.5;border:1px solid #43635f;border-radius:8px;white-space:nowrap}
+#service-controls svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#service-controls button:hover{background:#295651;border-color:#7dafa4}
+#service-controls [data-service=stop]:hover{background:#623d36;border-color:#bb8c80;color:#ffe4da}
+#service-panel{width:min(428px,92vw);padding:28px;background:white;box-shadow:0 20px 80px #00251c30}
+#service-panel h2{font-size:22px;margin:8px 0}
+#service-panel p{font-size:14px;line-height:1.8;color:#405854}
+#service-note{color:#305a50;background:#eff6f3;padding:13px 15px;font-size:13px;border-radius:10px;line-height:1.8}
+#service-panel footer{display:flex;justify-content:flex-end;gap:12px}
+#service-panel footer button{margin-top:22px;font-size:14px;padding:10px 19px}
+#service-panel .stop{background:#ac4337}
+#service-panel .stop:hover{background:#913227}
+#service-panel #service-error{color:#a03c2c;margin:14px 0 0}
+@media(min-width:851px){aside{overflow-y:auto;gap:clamp(14px,5vh,55px)}nav{flex-shrink:0}}
+@media(max-width:850px){.foot{display:flex;align-items:center;top:14px;gap:7px}.foot #dot{margin-right:0}#service-controls{margin:0 0 0 4px}#service-controls button{width:38px;height:38px;padding:0}#service-controls svg{width:17px;height:17px}#service-controls span{display:none}}
+@media(max-width:365px){.foot{right:10px;gap:4px}.foot #health{font-size:11px}#service-controls{gap:4px}#service-controls button{width:33px;height:36px}}

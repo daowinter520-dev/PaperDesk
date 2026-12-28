@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-15",
+  "attempt": "a-0001",
+  "status": "waiting",
+  "formal_experiments_passed": false,
+  "spent_cny": "32.47627704",
+  "budget_cny": "50",
+  "calls": 96,
+  "passed_stage_keys": [
+    "environment.inspect-node",
+    "environment.unit-tests",
+    "capability.doctor",
+    "capability.smoke",
+    "capability.pilot",
+    "environment.metrics-off",
+    "capability.calibrate-off",
+    "environment.metrics-1s",
+    "capability.calibrate-1s",
+    "environment.metrics-200ms",
+    "capability.calibrate-200ms",
+    "capability.calibration-report",
+    "capability.freeze",
+    "capability.main",
+    "capability.wrapper",
+    "capability.analyze",
+    "pause.check",
+    "pause.observer-check",
+    "pause.calibrate",
+    "pause.baselines"
+  ],
+  "latest_environment": {
+    "platform": "linux",
+    "cpu_count": 20,
+    "observed_at": "2026-12-15T21:29:50.676187+08:00",
+    "memory": {
+      "MemTotal": 8161968128,
+      "MemAvailable": 7282065408,
+      "SwapTotal": 2147483648,
+      "SwapFree": 2147483648
+    },
+    "kvm_present": true,
+    "node": {
+      "ok": true,
+      "vms_total": 0,
+      "fenced": false,
+      "jail": true
+    },
+    "windows_available_mib": 2927.171875,
+    "windows_memory_source": "GlobalMemoryStatusEx",
+    "windows_observed_at": "2026-12-15T13:29:49.6952326Z",
+    "ready": false,
+    "reason": "Windows 可用内存不足3 GiB；请释放内存后续做"
+  },
+  "requires_fresh_pause_calibration": true,
+  "current_digest": "18c1d3a47d22277617afe577ba7dc50424543fccd3b1c55e9a51960be8936091",
+  "source_matched_passed_jobs": 20,
+  "checks": {
+    "targeted": 49,
+    "sia": 17
+  },
+  "full_kernel_suite": "not claimed passed",
+  "current_question": 9,
+  "latest_blocker_observations": [
+    {
+      "windows_available_mib": 1937.5703125,
+      "observed_at": "2026-12-15T13:48:38.889847+00:00",
+      "ready": false
+    },
+    {
+      "windows_available_mib": 1755.73046875,
+      "observed_at": "2026-12-15T13:48:40.946728+00:00",
+      "ready": false
+    },
+    {
+      "windows_available_mib": 1792.62109375,
+      "observed_at": "2026-12-15T13:48:42.998354+00:00",
+      "ready": false
+    }
+  ]
+}

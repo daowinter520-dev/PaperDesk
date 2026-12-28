@@ -8,6 +8,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
@@ -191,6 +192,55 @@ class Reader(PaperCase):
 
 
 class Publication(PaperCase):
+    def reading_project(self):
+        project = self.root / '论文阅读'
+        (project / 'articles').mkdir(parents=True)
+        (project / 'reports').mkdir()
+        papers.write_json(self.home / 'kernel' / 'config.json', {
+            'paper': {'vault': str(self.vault), 'reading_project': str(project)}
+        })
+        return project
+
+    def test_paper_is_mirrored_to_reading_project_with_source_link_and_crop(self):
+        project = self.reading_project()
+        a = self.artifact()
+        a['paper'].update(doi='10.1234/test', figure_policy='crop')
+        root = Path(a['workspace']) / 'impl'
+        name = 'assets/fig1-p1-123456abcdef.png'
+        image = b'cropped-original'
+        papers.write_text(root / 'note.md', '# 论文\n\n![原图](assets/fig1-p1-123456abcdef.png)\n')
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_bytes(image)
+        import hashlib
+        a['figure_hashes'] = {name: hashlib.sha256(image).hexdigest()}
+
+        papers.publish(self.home, a)
+
+        articles = list((project / 'articles').glob('*/01-Test Paper.md'))
+        self.assertEqual(len(articles), 1)
+        mirrored = articles[0]
+        text = mirrored.read_text(encoding='utf-8')
+        self.assertIn('https://doi.org/10.1234/test', text)
+        self.assertIn('](assets/01/fig1-p1-123456abcdef.png)', text)
+        self.assertEqual((mirrored.parent / 'assets' / '01' / 'fig1-p1-123456abcdef.png').read_bytes(), image)
+        self.assertEqual(a['project_note'], mirrored.relative_to(project).as_posix())
+
+    def test_reading_project_avoids_used_daily_indices(self):
+        project = self.reading_project()
+        day = project / 'articles' / datetime.now().astimezone().strftime('%Y-%m-%d')
+        day.mkdir()
+        papers.write_text(day / '01-Existing.md', '# existing\n')
+        a = self.artifact()
+        a['paper']['project_index'] = 1
+        note = '# 论文\n'
+
+        first = papers._publish_project_copy(self.home, a, note, Path(a['workspace']) / 'impl', 'abc')
+        a['paper'].update(slug='def', project_index=1)
+        second = papers._publish_project_copy(self.home, a, note, Path(a['workspace']) / 'impl', 'def')
+
+        self.assertTrue(first.endswith('/02-Test Paper.md'))
+        self.assertTrue(second.endswith('/03-Test Paper.md'))
+
     def test_notes_assets_catalog_and_index_can_be_used_from_vault(self):
         a = self.artifact()
         root = Path(a["workspace"]) / "impl"
@@ -231,6 +281,21 @@ class Publication(PaperCase):
 
 
 class BatchAndCLI(PaperCase):
+    def test_run_batch_reports_progress_events(self):
+        pdf = self.root / 'progress.pdf'
+        pdf.write_bytes(PDF)
+        batch = papers.new_batch(self.home, 'read', 'Progress', [{'input': str(pdf)}])
+        events = []
+
+        code, _ = papers.run_batch(self.home, batch, download_only=True, progress=events.append)
+
+        self.assertEqual(code, 0)
+        stages = [event['stage'] for event in events]
+        self.assertEqual(stages[0], 'batch_started')
+        self.assertIn('source_fetch', stages)
+        self.assertIn('source_ready', stages)
+        self.assertEqual(stages[-1], 'batch_finished')
+
     def test_download_failure_does_not_lose_other_papers_and_resume(self):
         good, missing = self.root / "good.pdf", self.root / "later.pdf"
         good.write_bytes(PDF)

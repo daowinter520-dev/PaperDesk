@@ -1,0 +1,19 @@
+# Cairn research handoff
+
+本项目的研究工作默认使用“Codex澄清/接入/提交，SIA执行”的方式。
+
+以下交接规则用于项目外部的Codex会话。若上级提示已明确指定你是SIA的动手方/把关方，直接履行该角色，不递归提交新SIA任务；任务副本内的客户端会因源码根目录不匹配而拒绝再次提交，不要绕过此检查。
+
+- 先读 `.sia-research.json` 和 `docs/research/sia-research.md`，确认权威源码目录、实例、资源、费用和已登记实验协议。
+- Codex负责需求澄清、首次适配和提交。设计、实现、实验、分析、自主debug、报告数值核验和证据导出交给SIA的OpenCode模型连接。
+- Windows项目可能仅是代理入口；实际研究源码以绑定文件的source_root为准。两份源码不自动同步，不能把Windows改动宣称为已在WSL实测。
+- 启动新任务会按当前配置给该任务单独记账。续做使用resume；需要用户操作时按问题编号answer，保留原费用记录。
+- 提交前用submit --dry-run核对实例、源码和预算。已知cairn-v1只覆盖现有两组实验；新增实验协议/指标/运行方式先适配并验证，不能拿旧矩阵冒充新研究。
+- 实验运行期间使用确定性状态/事件桥接，仅在等待用户、异常或最终交付时回到Codex；避免让Codex重复实现实验或逐轮分析大量原始日志。
+- 当前聊天没有持续监控时，明确说明问题保存在CLI状态中；不得声称能自动唤醒已关闭的聊天。
+- 原始验收定义、测量、失败与负结果保留，不能降低验收标准。宿主权限和模型密钥不放进需求、项目绑定文件或研究产物。
+- SIA修改发生在自己的任务副本中。候选源码的审查合入与研究结果交付分别确认；不得把实验成功宣称为项目源码已经被自动合并。
+- 读取 `docs/research/sia-research-context.md` 了解历史研究；历史结果只作背景，新任务不得直接沿用旧通过标记或旧运行时校准。
+
+命令入口：WSL使用 `python3 scripts/sia_research.py`；Windows默认通过 `wsl.exe -d Ubuntu-22.04 -u daowinter --cd /home/daowinter/cairnsandbox-main -- python3 scripts/sia_research.py` 调用，不改变Windows执行策略。`scripts/sia-research.ps1`仅为策略允许时的可选代理。
+常用操作：info、new-request、submit <需求文件> --dry-run、submit <需求文件>、status、resume <任务号>、answer <问题号> <答复>。

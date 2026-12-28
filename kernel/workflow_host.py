@@ -493,6 +493,9 @@ def pending_resume(k, a: dict) -> dict | None:
 def _ask(k, a: dict, question: str) -> str:
     """把实例的问题转给决定方；编号按提问那一步（历史里最后一项）的位置算。"""
     c = _ctx(a)
+    if a.get("kind") == "paper" and "desk_instructions" in a:
+        dm = decision.CommandLineDecisionMaker(k.kernel_dir)
+        return dm.ask(question, brief(c["request"], 200), _key(a, "question", len(c["history"]) - 1))
     item, desk = desks.order_of(c), desks.of_run(k, a)
     context = f"工作项 {desk.show(item['number'])}" if item else brief(c["request"], 200)
     role = c["history"][-1].get("role", "")

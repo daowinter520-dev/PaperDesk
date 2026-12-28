@@ -27,6 +27,7 @@ ACCEPTANCE = (
     "eval/pause_tradeoff/plan.py",
     "eval/capability_bench/__main__.py", "eval/capability_bench/common.py",
     "eval/pause_tradeoff/common.py", "eval/pause_tradeoff/lifecycle.py",
+    "docs/research/pause-tradeoff-acceptance-criteria.md",
 )
 STAGES = {
     "capability": ("doctor", "smoke", "pilot", "calibrate-off", "calibrate-1s", "calibrate-200ms",
@@ -121,11 +122,12 @@ def prepare(k, a):
                     jobs=[], processed=0)
     settings["thresholds"] = {suite: {key: settings.get("seed_configs", {}).get(suite, {}).get(key, default)
                                       for key, default in values.items()} for suite, values in THRESHOLDS.items()}
-    settings["contract_hash"] = digest({"acceptance": locked, "required": settings["required"],
+    settings["contract_hash"] = digest({"protocol": settings.get("protocol", "cairn-v1"),
+                                        "acceptance": locked, "required": settings["required"],
                                         "goal": a["request"], "resources": settings["resources"],
                                         "thresholds": settings["thresholds"]})
     write(ws / "source" / "contract.json", {key: settings[key] for key in
-          ("acceptance", "required", "contract_hash", "resources", "budget", "thresholds")})
+          ("protocol", "acceptance", "required", "contract_hash", "resources", "budget", "thresholds")})
     if settings.get("node_health_url"):
         from kernel.experiment_runtime import probe
         write(ws / "evidence" / "environment.json", probe(settings))
@@ -159,7 +161,7 @@ def input_keys(suite, stage):
     return {"config", "batches"} if stage == "calibration-report" else {"config"}
 
 
-def input_options(suite, stage):
+def input_options(suite, stage, protocol="cairn-v1"):
     if suite == "environment" and stage == "unit-tests":
         return {"tests": list(UNIT_TESTS)}
     if stage.startswith("calibrate-"):
@@ -167,8 +169,9 @@ def input_options(suite, stage):
     if stage == "freeze":
         return {"out": None}
     if suite == "pause":
+        plan = {"pairs": 20, "seed": 41001, "wait_seconds": [8, 9, 10]} if protocol == "cairn-pause-v2" else {"pairs": 10, "seed": 41001, "wait_seconds": [8, 9, 10, 11]}
         return {"observer-check": {"cycles": 20}, "calibrate": {"repeats": 5},
-                "plan": {"pairs": 10, "seed": 41001, "wait_seconds": [8, 9, 10, 11]}}.get(stage, {})
+                "plan": plan}.get(stage, {})
     return {}
 
 
@@ -198,7 +201,7 @@ def validate_plan(a, root=None):
             raise ValueError("依赖必须是实验编号")
         inputs = case.get("inputs", {})
         required = input_keys(case["suite"], case["stage"])
-        options = input_options(case["suite"], case["stage"])
+        options = input_options(case["suite"], case["stage"], a["experiment"].get("protocol", "cairn-v1"))
         if required - set(inputs) or set(inputs) - required - set(options):
             raise ValueError("实验输入字段不匹配：" + case["id"] + "，需要 " + str(sorted(input_keys(case["suite"], case["stage"]))))
         for key, value in inputs.items():

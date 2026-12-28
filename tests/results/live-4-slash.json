@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-09",
+  "live": true,
+  "claude": "2.1.337",
+  "results": [
+    {
+      "item": "真实调用[implementer] 花费",
+      "passed": true,
+      "detail": "$0.0283，exit=0，models=['claude-sonnet-5-5']",
+      "raw": ""
+    },
+    {
+      "item": "插件：无人值守模式下以斜杠命令形式调用只许手动调用的技能（implement）",
+      "passed": true,
+      "detail": "回答：'Implement the work described by the user in the spec or tickets.'；输出流中含该句的事件类型：['assistant']；全部事件类型：['assistant/None', 'rate_limit_event/None', 'result/success', 'system/init']",
+      "raw": ""
+    },
+    {
+      "item": "真实调用合计",
+      "passed": true,
+      "detail": "1 次，$0.0283",
+      "raw": ""
+    }
+  ]
+}
