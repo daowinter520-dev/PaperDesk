@@ -349,6 +349,7 @@ def issue(day, cards, config=None):
                 f'<span>证据：{esc(row["evidence"])}</span></p>'
             )
         chunks.append('</section>')
+    primary_url = ''
     for i, card in enumerate(cards, 1):
         chunks.append('<section style="margin:28px 0 0;border-top:1px solid #c7ded8;padding:15px 0 0">')
         chunks.append(f'<h2 style="margin:0;font-size:19px;line-height:1.55;color:#0a5d50;font-weight:700">{i:02}　{esc(card["title"])}</h2>')
@@ -359,9 +360,17 @@ def issue(day, cards, config=None):
             for label, url in (card.get('links') or {}).items():
                 safe = paper_reading.public_url(url)
                 if safe:
-                    links.append(f'<a href="{esc(safe, quote=True)}" target="_blank" rel="noopener noreferrer" style="color:#087562">{esc(label)}</a>')
+                    if not primary_url:
+                        try:
+                            if len(safe.encode('utf-8')) <= 1024:
+                                primary_url = safe
+                        except UnicodeEncodeError:
+                            pass
+                    links.append(f'<strong>{esc(label)}</strong>：'
+                                 f'<span style="color:#087562;word-break:break-all">{esc(safe)}</span>')
             if links:
-                chunks.append('<p style="margin:4px 0 14px;font-size:13px">原文：' + '　·　'.join(links) + '</p>')
+                chunks.append('<p style="margin:4px 0 14px;font-size:13px;line-height:1.7;color:#405c58">'
+                              '原文链接（复制到浏览器打开）：<br>' + '<br>'.join(links) + '</p>')
         fig = card.get('figure') if config['show_figures'] else None
         for label, val in card['lines']:
             if label not in config['sections']:
@@ -383,7 +392,7 @@ def issue(day, cards, config=None):
         chunks.append(f'<p style="margin:22px 0 8px;color:#405c58">{esc(config["outro"]).replace(chr(10), "<br>")}</p>')
     chunks.append('</section>')
     return {'title': title, 'html': ''.join(chunks),
-            'slugs': [c['slug'] for c in cards]}
+            'slugs': [c['slug'] for c in cards], 'source_url': primary_url}
 
 
 def fit_issue(day, cards, config=None):

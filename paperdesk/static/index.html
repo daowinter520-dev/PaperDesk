@@ -2,7 +2,7 @@
 <script defer src="/markdown-it.umd.min.js"></script><script defer src="/katex.min.js"></script><script defer src="/highlight.min.js"></script><script defer src="/reader.js"></script><script defer src="/wechat.js"></script><script defer src="/preview.js"></script><script defer src="/service.js"></script><script defer src="/thread.js"></script><script defer src="/app.js"></script></head>
 <body><aside id="desk-sidebar"><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none"><path d="M2 8 17 14V33L2 26Z" fill="#68d9b4"/><path d="M34 8 20 14V33L34 26Z" fill="#faf9ef"/><path d="m9 3 9 4 9-4v4l-9 4-9-4z" fill="#68d9b4"/></svg>研报台<span>SIA</span></div><button type="button" id="sidebar-toggle" class="sidebar-toggle" title="收起侧栏" aria-label="收起侧栏" aria-expanded="true"><i data-icon="sidebar"></i></button>
 <div id="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="调整侧栏宽度" title="拖动调整侧栏宽度" aria-valuemin="176" aria-valuemax="420" aria-valuenow="224" tabindex="0"></div>
-<nav><button data-page="home" id="workbench-nav" class="on" aria-controls="task-nav" aria-expanded="true" title="收起项目与任务"><i data-icon="home"></i>工作台</button><div class="task-nav" id="task-nav" aria-label="项目与任务"><div class="task-nav-head"><span>项目与任务</span><button type="button" id="new-task" title="创建新任务" aria-label="创建新任务">+</button></div><div id="projects-nav"></div><div id="deleted-nav" hidden></div></div><button data-page="library"><i data-icon="book"></i>论文库 <small id="nlib"></small></button><button data-page="reports"><i data-icon="file"></i>每日简报</button><button data-page="models"><i data-icon="model"></i>模型与 API</button><button data-page="wechat"><i data-icon="wechat"></i>微信公众号</button><button data-page="settings"><i data-icon="gear"></i>自动化设置</button></nav><div class="foot"><span id="dot"></span><b id="health">正在连接</b><div>本机工作空间 · 北京时间</div>
+<nav><button data-page="home" id="workbench-nav" class="on" aria-controls="task-nav" aria-expanded="true" title="收起项目与任务"><i data-icon="home"></i>工作台</button><div class="task-nav" id="task-nav" aria-label="项目与任务"><div class="task-nav-head"><span>项目与任务</span><button type="button" id="new-task" title="创建新任务" aria-label="创建新任务">+</button></div><div id="projects-nav"></div><div id="deleted-nav" hidden></div></div><button data-page="library"><i data-icon="book"></i>论文库 <small id="nlib"></small></button><button data-page="reports"><i data-icon="file"></i>每日简报</button><button data-page="morning"><i data-icon="morning"></i>AI 早报</button><button data-page="models"><i data-icon="model"></i>模型与 API</button><button data-page="wechat"><i data-icon="wechat"></i>微信公众号</button><button data-page="settings"><i data-icon="gear"></i>自动化设置</button></nav><div class="foot"><span id="dot"></span><b id="health">正在连接</b><div>本机工作空间 · 北京时间</div>
  <div id="service-controls" role="group" aria-label="后台服务">
   <button type="button" data-service="restart" disabled title="重启服务" aria-label="重启服务"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.1 6"/></svg><span>重启服务</span></button>
   <button type="button" data-service="stop" disabled title="关闭服务" aria-label="关闭服务"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg><span>关闭服务</span></button>
@@ -108,7 +108,56 @@
 <fieldset><legend>报告板块</legend><label class="check"><input type="checkbox" name="sections" value="速读">速读</label><label class="check"><input type="checkbox" name="sections" value="方法">方法</label><label class="check"><input type="checkbox" name="sections" value="实验">实验</label><label class="check"><input type="checkbox" name="sections" value="边界">边界</label></fieldset>
 <fieldset><legend>排序与篇数</legend><label>论文排序<select name="sort"><option value="input">按提交顺序</option><option value="title">按标题排序</option></select></label><label>每日报告最大篇数<input name="max_articles" type="number" min="0" max="20" value="0"><small>填写 0 表示自动，按内容容量生成。</small></label></fieldset></div>
 <label>后续精读默认要求<textarea name="default_instructions" maxlength="3000" rows="5" placeholder="可选：例如重点关注数据集、消融实验和适用边界"></textarea></label>
-<div class="row report-actions"><small id="report-config-hint">保存后只影响后续生成内容，不会调用模型或上传微信。</small><span><button type="button" class="ghost" id="report-reset">恢复默认</button><button class="primary" type="submit">保存报告要求</button></span></div></article></form></section></main>
+<div class="row report-actions"><small id="report-config-hint">保存后只影响后续生成内容，不会调用模型或上传微信。</small><span><button type="button" class="ghost" id="report-reset">恢复默认</button><button class="primary" type="submit">保存报告要求</button></span></div></article></form></section>
+<section id="morning" class="screen" hidden>
+ <div class="morning-grid">
+  <form id="morning-config" class="panel report-settings" autocomplete="off">
+   <div class="row"><div><h2>AI 综合早报</h2><small>检索过去一段时间内的 AI 论文、开源项目、行业动态与公众号更新，生成可预览、可归档的早报。</small></div><span class="badge">仅创建微信草稿</span></div>
+   <div class="fields">
+    <label>检索时间范围（小时）<input name="window_hours" type="number" min="1" max="168" value="24" required></label>
+    <label>最多精选条数<input name="max_items" type="number" min="1" max="30" value="15" required></label>
+   </div>
+   <div class="fields">
+    <label>每日生成时间（北京时间）<input name="schedule" type="time" value="07:00" required></label>
+    <label>投递方式<select name="delivery"><option value="local">仅保存在本地</option><option value="draft">自动上传到公众号草稿箱（推荐）</option></select></label>
+   </div>
+   <div class="fields">
+    <label>来源联网方式<select name="network"><option value="system">使用系统代理</option><option value="direct">直连</option></select></label>
+    <label>来源代理地址（可选）<input name="proxy_url" type="url" placeholder="http://127.0.0.1:7897"><small>填写后优先使用该代理。</small></label>
+   </div>
+   <label class="check"><input type="checkbox" name="enabled">开启每日自动生成</label>
+   <fieldset class="morning-sources"><legend>资讯来源</legend>
+    <label class="check"><input type="checkbox" name="sources" value="arxiv">arXiv 论文</label>
+    <label class="check"><input type="checkbox" name="sources" value="hf">Hugging Face</label>
+    <label class="check"><input type="checkbox" name="sources" value="github">GitHub 趋势</label>
+    <label class="check"><input type="checkbox" name="sources" value="hn">Hacker News</label>
+    <label class="check"><input type="checkbox" name="sources" value="official">官方博客 / 公告</label>
+    <label class="check"><input type="checkbox" name="sources" value="custom">自定义 RSS</label>
+    <label class="check"><input type="checkbox" name="sources" value="wechat">微信公众号 RSS</label>
+   </fieldset>
+   <div class="fields morning-rss">
+    <label>自定义 RSS（每行一个公开 HTTPS 地址）<textarea name="custom_rss" rows="4" placeholder="https://example.com/feed.xml"></textarea></label>
+    <label>微信公众号 RSS（每行一个公开 HTTPS 地址）<textarea name="wechat_rss" rows="4" placeholder="https://example.com/wechat-feed.xml"></textarea></label>
+   </div>
+   <div class="row report-actions morning-actions"><small id="morning-config-hint">保存后只影响后续早报，不会公开发表。</small><span><button type="button" class="ghost" id="morning-save">保存早报配置</button></span></div>
+  </form>
+  <div class="morning-side">
+   <article class="panel">
+    <div class="row"><h2>运行状态</h2><div id="morning-status" class="morning-status"></div></div>
+    <div id="morning-progress" class="morning-progress">尚未运行。点击“立即生成早报”后，这里会显示当前进度。</div>
+    <div id="morning-log" class="morning-log"></div>
+    <div class="morning-actions">
+     <button type="button" class="primary" id="morning-run">立即生成早报</button>
+     <button type="button" class="text" id="morning-latest">预览最新一期</button>
+    </div>
+   </article>
+  </div>
+ </div>
+ <article class="panel morning-history">
+  <div class="row"><div><h2>早报归档</h2><small>每次生成都会保留独立版本；点击“公众号预览”查看正文与封面，不会再次投递。</small></div></div>
+  <div id="morning-reports"></div>
+ </article>
+</section></main>
 <dialog id="wx-preview" aria-labelledby="pv-title">
  <div class="pv-bar">
   <div class="pv-heading"><i data-icon="wechat"></i><h2 id="pv-title">公众号预览</h2><span id="pv-state"></span></div>

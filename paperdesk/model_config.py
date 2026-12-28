@@ -174,3 +174,148 @@ def probe(d, data):
     finally:
         conn.close()
     return {'ok': True}
+
+
+def _response_details(api, result):
+    """Extract assistant text and finish metadata from a chat/responses payload."""
+    if not isinstance(result, dict) or result.get('error'):
+        raise ValueError('模型返回了错误响应。')
+    if api == 'chat':
+        choices = result.get('choices')
+        if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+            raise ValueError('模型返回格式不匹配。')
+        choice = choices[0]
+        message = choice.get('message')
+        if not isinstance(message, dict):
+            raise ValueError('模型返回格式不匹配。')
+        content = message.get('content')
+        text = ''
+        if isinstance(content, str):
+            text = content
+        elif isinstance(content, list):
+            parts = [part.get('text', '') for part in content
+                     if isinstance(part, dict) and isinstance(part.get('text'), str)]
+            if parts:
+                text = ''.join(parts)
+        reasoning = message.get('reasoning_content')
+        if not isinstance(reasoning, str):
+            reasoning = message.get('reasoning') if isinstance(message.get('reasoning'), str) else ''
+        finish = str(choice.get('finish_reason') or '')
+        usage = result.get('usage') if isinstance(result.get('usage'), dict) else {}
+        details = usage.get('completion_tokens_details')
+        reasoning_tokens = 0
+        if isinstance(details, dict) and isinstance(details.get('reasoning_tokens'), int):
+            reasoning_tokens = details['reasoning_tokens']
+        text = text.strip() if isinstance(text, str) else ''
+        reasoning_only = not text and (bool(reasoning.strip()) or reasoning_tokens > 0)
+        truncated = finish == 'length'
+        return {'text': text, 'finish_reason': finish, 'reasoning_tokens': reasoning_tokens,
+                'reasoning_only': reasoning_only, 'truncated': truncated}
+    direct = result.get('output_text')
+    if isinstance(direct, str) and direct.strip():
+        return {'text': direct.strip(), 'finish_reason': str(result.get('status') or ''),
+                'reasoning_tokens': 0, 'reasoning_only': False, 'truncated': False}
+    output = result.get('output')
+    if not isinstance(output, list):
+        raise ValueError('模型返回格式不匹配。')
+    parts, saw_reasoning = [], False
+    for item in output:
+        if not isinstance(item, dict):
+            continue
+        if str(item.get('type') or '').lower() == 'reasoning':
+            saw_reasoning = True
+        content = item.get('content')
+        if not isinstance(content, list):
+            continue
+        for part in content:
+            if isinstance(part, dict) and isinstance(part.get('text'), str):
+                parts.append(part['text'])
+    text = ''.join(parts).strip()
+    status = str(result.get('status') or '')
+    truncated = status == 'incomplete'
+    return {'text': text, 'finish_reason': status, 'reasoning_tokens': 0,
+            'reasoning_only': not text and saw_reasoning, 'truncated': truncated}
+
+
+def _empty_text_error(details):
+    if details.get('reasoning_only') and details.get('truncated'):
+        return '模型思考过程耗尽输出预算，正文为空。请提高单次调用词元上限后重试。'
+    if details.get('reasoning_only'):
+        return '模型只返回了思考内容，正文为空。请更换支持最终文本输出的模型或提高输出预算。'
+    if details.get('truncated'):
+        return '模型输出被截断，正文为空。请提高单次调用词元上限后重试。'
+    return '模型没有返回可用文本。'
+
+
+def _response_text(api, result):
+    """Extract only assistant text from a chat/responses payload."""
+    details = _response_details(api, result)
+    if details['text']:
+        return details['text']
+    raise ValueError(_empty_text_error(details))
+
+
+def complete(d, messages, max_tokens=None, timeout=None, with_details=False):
+    """Call the saved model once.
+
+    By default return plain assistant text.  With ``with_details=True`` return
+    a dict containing text, finish reason and reasoning-only diagnostics so the
+    morning brief can retry with a larger output budget instead of silently
+    degrading to rule-based summaries.
+    """
+    if not isinstance(messages, list) or not messages:
+        raise ValueError('模型请求内容为空。')
+    safe_messages = []
+    for item in messages:
+        if not isinstance(item, dict) or item.get('role') not in ('system', 'user', 'assistant'):
+            raise ValueError('模型请求格式无效。')
+        content = item.get('content')
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError('模型请求内容为空。')
+        safe_messages.append({'role': item['role'], 'content': content[:120000]})
+    _, cfg, _ = load(d)
+    try:
+        settings = agents.opencode_settings(cfg['opencode'])
+        key = agents.read_key(settings.key_file)
+    except (KeyError, TypeError, ValueError, OSError):
+        raise ValueError('已保存的模型配置或密钥不可用，请在“模型与 API”中重新保存。') from None
+    address = urlsplit(settings.base_url)
+    limit = 60 if timeout is None else max(1, min(float(timeout), 300))
+    if settings.api == 'chat':
+        endpoint = '/chat/completions'
+        body = {'model': settings.model, 'messages': safe_messages}
+        if max_tokens is not None:
+            body['max_tokens'] = int(max_tokens)
+    else:
+        endpoint = '/responses'
+        body = {'model': settings.model, 'input': safe_messages}
+        if max_tokens is not None:
+            body['max_output_tokens'] = int(max_tokens)
+    conn = http.client.HTTPSConnection(address.hostname, address.port or 443, timeout=limit)
+    try:
+        conn.request('POST', address.path.rstrip('/') + endpoint, json.dumps(body, ensure_ascii=False).encode('utf-8'),
+                     {'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json', 'User-Agent': 'sia'})
+        response = conn.getresponse()
+        raw = response.read(2_000_001)
+        if len(raw) > 2_000_000:
+            raise ValueError('模型返回内容过长。')
+        if response.status != 200:
+            reason = {401: '请检查 API Key', 403: '请检查模型权限', 404: '请检查基础地址、协议和模型 ID',
+                      429: '请检查余额、配额或调用频率'}.get(response.status, '请检查网关和协议')
+            raise ValueError(f'模型调用失败（HTTP {response.status}），{reason}。')
+        try:
+            result = json.loads(raw)
+        except (ValueError, UnicodeDecodeError):
+            raise ValueError('模型返回格式不匹配。') from None
+        got = _response_details(settings.api, result)
+        if with_details:
+            return got
+        if got['text']:
+            return got['text']
+        raise ValueError(_empty_text_error(got))
+    except ValueError:
+        raise
+    except (OSError, http.client.HTTPException, OverflowError):
+        raise ValueError('无法连接模型网关，请检查网络和 HTTPS 证书。') from None
+    finally:
+        conn.close()

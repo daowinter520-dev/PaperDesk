@@ -191,3 +191,42 @@ aside.sidebar-collapsed .sidebar-toggle{right:19px}
  aside.sidebar-collapsed .task-nav{display:grid}
  aside.sidebar-collapsed .foot{padding:0;border:0}
 }
+
+/* AI morning brief: configurable sources, live progress and draft-only delivery history. */
+#morning .morning-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,.65fr);gap:20px;align-items:start}
+#morning .morning-grid .panel{margin-bottom:0}
+#morning .morning-sources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;margin:14px 0 6px;padding:12px 14px 14px;border:1px solid var(--desk-line);border-radius:8px;background:var(--desk-bg);min-width:0}
+#morning .morning-sources legend{padding:0 5px;color:var(--desk-muted);font-size:13px;font-weight:650}
+#morning .morning-sources .check{margin:0;min-width:0}
+#morning .morning-rss textarea{height:112px;min-height:96px}
+#morning .morning-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px}
+#morning .morning-progress{margin:12px 0 10px;padding:11px 13px;border-radius:8px;background:var(--desk-accent-wash);color:var(--desk-ink);font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+#morning .morning-progress.error{background:var(--desk-warn-wash);color:var(--desk-warn)}
+#morning .morning-log{min-height:92px;max-height:310px;overflow:auto;border:1px solid var(--desk-line);border-radius:8px;padding:6px 9px;background:var(--desk-bg)}
+#morning .morning-log-row{display:grid;grid-template-columns:58px minmax(0,1fr);gap:2px 9px;padding:7px 3px;border-bottom:1px solid var(--desk-line);font-size:12px;line-height:1.55}
+#morning .morning-log-row:last-child{border-bottom:0}
+#morning .morning-log-row time{color:var(--desk-muted);font-variant-numeric:tabular-nums}
+#morning .morning-log-row b{color:var(--desk-accent);font-weight:650;overflow-wrap:anywhere}
+#morning .morning-log-row span{grid-column:2;color:var(--desk-ink);overflow-wrap:anywhere}
+#morning .morning-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+#morning .morning-actions .primary,#morning .morning-actions .text{padding-block:8px}
+#morning .morning-history{margin-top:20px;margin-bottom:0}
+#morning .morning-history .job>.row{flex-wrap:wrap}
+#morning .morning-history-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 6px}
+#morning .morning-history-actions .text{padding:4px 6px}
+#morning .morning-error{color:var(--desk-warn);font-size:12px;margin-top:6px;overflow-wrap:anywhere}
+#morning .report-actions>small{max-width:62%}
+html.dark #morning .morning-progress{color:#e4ece8}
+html.dark #morning .morning-progress.error{color:#ffc08d}
+html.dark #morning .morning-log-row span{color:#e4ece8}
+html.dark #morning .morning-error{color:#ffba8d}
+@media(max-width:850px){
+ #morning .morning-grid{grid-template-columns:1fr}
+ #morning .morning-sources{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #morning .morning-status{justify-content:flex-start}
+}
+@media(max-width:510px){
+ #morning .morning-sources{grid-template-columns:1fr}
+ #morning .morning-history-actions{justify-content:flex-start}
+ #morning .morning-actions button{flex:1 1 150px}
+}

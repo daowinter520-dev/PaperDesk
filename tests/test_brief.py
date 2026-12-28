@@ -99,6 +99,30 @@ class Brief(unittest.TestCase):
         self.d.tick(DAY)
         self.assertEqual(self.d.state['issues'][LOCAL]['slugs'], ['a'])
 
+    def test_report_source_url_and_wechat_content_source_url(self):
+        card = self.card('a')
+        card['links'] = {
+            '论文原文': 'https://example.com/paper?a=1&b=2',
+            'PDF 全文': 'https://example.com/paper.pdf',
+        }
+        row = report.issue('2026-12-18', [card])
+        self.assertEqual(row['source_url'], 'https://example.com/paper?a=1&b=2')
+        self.assertNotIn('<a href=', row['html'])
+        self.assertIn('https://example.com/paper?a=1&amp;b=2', row['html'])
+        self.assertIn('复制到浏览器打开', row['html'])
+
+        wx = wechat.WeChat('wx', 'secret')
+        with patch.object(wx, 'call', return_value={'media_id': 'draft'}) as call:
+            wx.draft(row, 'cover')
+        article = call.call_args[0][1]['articles'][0]
+        self.assertEqual(article['content_source_url'], 'https://example.com/paper?a=1&b=2')
+        self.assertEqual(article['thumb_media_id'], 'cover')
+
+        no_links = self.card('b')
+        self.assertEqual(report.issue('2026-12-18', [no_links])['source_url'], '')
+        hidden = report.issue('2026-12-18', [card], {'show_links': False})
+        self.assertEqual(hidden['source_url'], '')
+
     def test_no_disclosure_boilerplate_but_keep_research_subject(self):
         c = self.card('a')
         c['lines'] += [('速读','这些内容是由AI生成的。作者研究了 AI 生成图像的识别方法。'),

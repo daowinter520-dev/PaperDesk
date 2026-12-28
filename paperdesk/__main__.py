@@ -13,7 +13,7 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler
 
 from kernel import papers, paper_reading
-from . import brief, service, task_chat, cover, model_config, wechat, wechat_center
+from . import brief, service, task_chat, cover, model_config, wechat, wechat_center, morning
 from .desk import Desk, CST, check, store, report
 
 STATIC = Path(__file__).with_name('static')
@@ -52,6 +52,7 @@ def view(d):
             'projects': workspace['projects'], 'deletedTasks': workspace['deletedTasks'],
             'editions': d.editions.public(), 'editionWarning': d.editions.warning,
             'waiting': brief.waiting(d, datetime.now(CST).date().isoformat()),
+            'morning': morning.public(d),
             'pending': {mode: len(d.pending(mode)) for mode in ('local', 'draft', 'publish')}}
 
 
@@ -147,6 +148,18 @@ def action(d, path, data):
     if path in ('/api/task/archive', '/api/task/restore', '/api/task/delete', '/api/task/restore-deleted'):
         operation = path.rsplit('/', 1)[-1]
         return {'task': d.task_action(data, operation)}
+    if path == '/api/morning/config':
+        return {'morning': morning.configure(d, data)}
+    if path == '/api/morning/run':
+        return morning.start_run(d, manual=True)
+    if path == '/api/morning/preview':
+        return morning.preview(d, data)
+    if path == '/api/morning/push':
+        return morning.push(d, data)
+    if path == '/api/morning/retry':
+        return morning.retry(d, data)
+    if path == '/api/morning/resubmit':
+        return morning.resubmit(d, data)
     if path == '/api/config':
         d.configure(data)
     elif path == '/api/report-config':
@@ -272,7 +285,8 @@ class Handler(BaseHTTPRequestHandler):
                     editions.sync(force=day)
                     return self.send(200, {'ok': True})
                 return self.send(200, editions.fetch(day, data.get('preview') is True), 'application/octet-stream')
-            if self.path in ('/api/model-test', '/api/wechat/probe', '/api/wechat/draft', '/api/report/draft', '/api/test'):
+            if self.path in ('/api/model-test', '/api/wechat/probe', '/api/wechat/draft', '/api/report/draft',
+                             '/api/morning/push', '/api/morning/retry', '/api/morning/resubmit', '/api/test'):
                 # A slow network request must not stall the scheduler or the UI.
                 with self.server.desk.lock:
                     check(not self.server.desk.stopping, '工作台正在关闭')

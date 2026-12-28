@@ -128,6 +128,11 @@ class Desk:
             self.state['wx_test'].update(state='uncertain', message=UNCERTAIN)
         self.wx_ticket = uid()
         self.client = None
+        self.morning_run_busy = False
+        self.morning_delivery_busy = False
+        from . import morning
+        morning.ensure(self)
+        morning.recover(self)
         self.health = self.diagnose()
         self.fault = ''
         brief.upgrade_pending(self)
@@ -732,6 +737,8 @@ class Desk:
             if not self.health and s['daily'] and clock >= s['start'] and self.state['scheduled'] < day:
                 self.enqueue({'kind': 'topic', 'text': s['topic'], 'count': s['count'], 'share': True, 'mode': s['mode']}, now, True)
             brief.tick(self, day, clock)
+            from . import morning
+            morning.tick(self, day, clock)
             current = time.time()
             for rows, daily in ((self.state['cards'], False), (self.state['issues'], True)):
                 due = next((row for row in rows.values() if 'cover_retry' in row and row['cover_retry'] <= current), None)

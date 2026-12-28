@@ -1,15 +1,17 @@
 """WeChat official-account transport. No credentials in URLs exposed to the UI or logs."""
+import html
 import ipaddress
 import json
 import re
 import time
 import uuid
+from html.parser import HTMLParser
 from http.client import HTTPException
-from urllib.parse import urlencode
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from urllib.request import Request, HTTPRedirectHandler, ProxyHandler, build_opener
 from urllib.error import HTTPError
 
-from . import figures
+from . import figures, morning_sources
 
 
 class Refused(Exception):
@@ -85,6 +87,100 @@ def post(endpoint, data, token='', cover=None, *, network='system'):
 
 
 DEFAULT_DIGEST = '今日论文速读｜研究方法、关键结果与适用边界。'
+SOURCE_URL_LIMIT = 1024
+
+
+def _sensitive_query(name):
+    """Reject query parameters that commonly carry credentials or signatures."""
+    text = re.sub(r'([a-z0-9])([A-Z])', r'\1_\2', str(name or '')).lower()
+    parts = {part for part in re.sub(r'[^a-z0-9]+', '_', text).strip('_').split('_') if part}
+    return (bool(parts & {'token', 'sig', 'signature', 'credential', 'auth', 'authorization',
+                          'key', 'secret', 'password', 'passwd', 'pwd'})
+            or 'apikey' in ''.join(parts))
+
+
+def public_source_url(value):
+    """Return a bounded, public http(s) URL suitable for WeChat's content_source_url."""
+    if not isinstance(value, str):
+        return ''
+    raw = html.unescape(value).strip()
+    try:
+        if not raw or len(raw.encode('utf-8')) > SOURCE_URL_LIMIT:
+            return ''
+    except UnicodeEncodeError:
+        return ''
+    if re.search(r'[\x00-\x1f\x7f\s<>"\'\\]', raw):
+        return ''
+    link = morning_sources.safe_link(raw)
+    if not link:
+        return ''
+    try:
+        parsed = urlsplit(link)
+        _ = parsed.port
+        host = parsed.hostname
+        params = parse_qsl(parsed.query, keep_blank_values=True)
+    except ValueError:
+        return ''
+    if (parsed.scheme.lower() not in ('http', 'https') or not host or
+            parsed.username is not None or parsed.password is not None):
+        return ''
+    if any(_sensitive_query(name) for name, _ in params):
+        return ''
+    result = urlunsplit((parsed.scheme, parsed.netloc, parsed.path, parsed.query, ''))
+    try:
+        if not result or len(result.encode('utf-8')) > SOURCE_URL_LIMIT:
+            return ''
+    except UnicodeEncodeError:
+        return ''
+    return result
+
+
+class _AnchorHrefs(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.url = ''
+
+    def handle_starttag(self, tag, attrs):
+        if self.url or tag.lower() != 'a':
+            return
+        for name, value in attrs:
+            if name.lower() != 'href':
+                continue
+            safe = public_source_url(value)
+            if safe:
+                self.url = safe
+                return
+
+
+def first_source_url(content):
+    if not isinstance(content, str) or not content:
+        return ''
+    parser = _AnchorHrefs()
+    try:
+        parser.feed(content[:500000])
+        parser.close()
+    except Exception:
+        pass
+    return parser.url
+
+
+def source_url(report, content=None):
+    """Choose the article-level '阅读原文' target from a report snapshot."""
+    if not isinstance(report, dict):
+        return ''
+    direct = public_source_url(report.get('source_url', ''))
+    if direct:
+        return direct
+    items = report.get('items')
+    if isinstance(items, (list, tuple)):
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            link = public_source_url(item.get('url', '') or item.get('source_url', ''))
+            if link:
+                return link
+    body = content if isinstance(content, str) else report.get('html', '')
+    return first_source_url(body)
 
 
 def article_fields(report, *, local=None):
@@ -126,7 +222,11 @@ class WeChat:
         return self.call('media/uploadimg', {}, 'url', data)['url']
 
     def draft(self, report, media):
-        article = {**article_fields(report), 'thumb_media_id': media, 'need_open_comment': 0}
+        fields = article_fields(report)
+        article = {**fields, 'thumb_media_id': media, 'need_open_comment': 0}
+        link = source_url(report, fields['content'])
+        if link:
+            article['content_source_url'] = link
         return self.call('draft/add', {'articles': [article]}, 'media_id')['media_id']
 
     def submit(self, media):

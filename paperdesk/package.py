@@ -20,7 +20,7 @@ FILES = ('paperdesk/static/edition.js', 'paperdesk/static/edition.css', 'tests/t
          'paperdesk/static/reader.js', 'paperdesk/static/reader.css', 'paperdesk/SIA-Reading.css',
          'paperdesk/static/index.html', 'paperdesk/static/style.css', 'tests/__init__.py',
          'tests/test_reader.js', 'tests/test_opencode_limits.py', 'tests/test_papers.py', 'tests/test_papers_runtime.py', 'tests/test_paper_recovery.py',
-         'tests/test_brief.py', 'tests/test_paper_p1.py', 'tests/test_paperdesk.py', 'tests/test_paper_summary_skill.py')
+         'tests/test_brief.py', 'tests/test_morning.py', 'tests/test_paper_p1.py', 'tests/test_paperdesk.py', 'tests/test_paper_summary_skill.py')
 
 
 # Never ship arbitrary local helper scripts, including private configuration in .py files.
@@ -33,7 +33,7 @@ MODULES = {
         paper_figures paper_reading paper_recovery paper_sources paper_summary_skill papers parallel picking plan_usage project_queues projects
         publish query records roundtrip_check seats self_check supervisor survivors triage version_flow versions
         workflow_host zone_copy''',
-    'paperdesk': '__init__ __main__ brief check cover desk edition figures model_config outbox package report service task_chat wechat wechat_center worker',
+    'paperdesk': '__init__ __main__ brief check cover desk edition figures model_config morning morning_sources outbox package report service task_chat wechat wechat_center worker',
     'sia': '__init__ commands domain orchestrate workflow',
     'sia/tests': '__init__ test_commands test_workflow',
 }

@@ -1,9 +1,12 @@
 'use strict';
 const $=id=>document.getElementById(id), form=$('submit'), cfg=$('config').elements;
 const reportForm=$('report-config'), reportFields=reportForm.elements;
+const morningForm=$('morning-config'), morningFields=morningForm.elements, morningSection=$('morning');
 const reportDefaults={title:'论文日报',subtitle:'研究速读',intro:'',outro:'',show_links:true,show_figures:true,
  sections:['速读','方法','实验','边界'],sort:'input',max_articles:0,default_instructions:''};
-const icons={wechat:'M15.8 9C15.3 5.9 12.6 4 9 4S2 6.4 2 10c0 2 1 3.4 2.6 4.6L4 17l3.4-1.4 2 .3 M6.5 9h.1m4.3 0h.1 M22 14.5c0-3-2.6-5.2-6-5.2s-6 2.2-6 5.2 2.6 5.2 6 5.2l2-.3 2.8 1-.6-2c1.1-.9 1.8-2.3 1.8-3.9z M14 14h.1m3.7 0h.1',model:'M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M2 9h3m-3 6h3m4 4v3m6-3v3m4-13h3m-3 6h3',home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',book:'M3 4q4-2 9 1 5-3 9-1v16q-4-2-9 0-5-2-9 0z M12 5v15',file:'M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6',gear:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',arrow:'M4 12h16m-6-6 6 6-6 6',tray:'M3 13 7 4h10l4 9v7H3z M3 13h5l1 3h6l1-3h5'};
+const morningDefaults={enabled:false,schedule:'07:00',window_hours:24,max_items:15,delivery:'local',network:'system',proxy_url:'',
+ sources:{arxiv:true,hf:true,github:true,hn:true,official:true,custom:false,wechat:false},custom_rss:[],wechat_rss:[]};
+const icons={wechat:'M15.8 9C15.3 5.9 12.6 4 9 4S2 6.4 2 10c0 2 1 3.4 2.6 4.6L4 17l3.4-1.4 2 .3 M6.5 9h.1m4.3 0h.1 M22 14.5c0-3-2.6-5.2-6-5.2s-6 2.2-6 5.2 2.6 5.2 6 5.2l2-.3 2.8 1-.6-2c1.1-.9 1.8-2.3 1.8-3.9z M14 14h.1m3.7 0h.1',model:'M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M2 9h3m-3 6h3m4 4v3m6-3v3m4-13h3m-3 6h3',home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',book:'M3 4q4-2 9 1 5-3 9-1v16q-4-2-9 0-5-2-9 0z M12 5v15',file:'M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6',gear:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',arrow:'M4 12h16m-6-6 6 6-6 6',tray:'M3 13 7 4h10l4 9v7H3z M3 13h5l1 3h6l1-3h5',morning:'M4 16V8l8-4 8 4v8l-8 4z M8 10h8 M8 14h5'};
 const svg=name=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`;
 icons.sidebar='M4 5h16v14H4z M9 5v14';
 document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=svg(i.dataset.icon));
@@ -90,7 +93,7 @@ function setNight(on){
 }
 setNight(matchMedia('(prefers-color-scheme:dark)').matches);
 $('desk-theme').onclick=()=>setNight(!document.documentElement.classList.contains('dark'));
-const names={local:'仅本地',draft:'微信草稿',publish:'公开发表',queued:'等待精读',reading:'正在精读',paused:'已暂停',done:'已完成',failed:'未完成',partial:'部分成功',pending:'待处理',published:'已发表',duplicate:'已读，跳过',downloaded:'已下载',ingested:'已入库',drafted:'已上传草稿',ready:'待投递',checking:'微信处理中',blocked:'投递受阻',uncertain:'待核对回执',rejected:'发表未通过',writing:'正在投递',limit_reached:'达到上限',waiting:'等待答复',stopped:'已叫停'};
+const names={local:'仅本地',draft:'微信草稿',publish:'公开发表',queued:'等待精读',reading:'正在精读',paused:'已暂停',done:'已完成',failed:'未完成',partial:'部分成功',pending:'待处理',published:'已发表',duplicate:'已读，跳过',downloaded:'已下载',ingested:'已入库',drafted:'已上传草稿',ready:'待投递',checking:'微信处理中',blocked:'投递受阻',uncertain:'待核对回执',rejected:'发表未通过',writing:'正在投递',limit_reached:'达到上限',waiting:'等待答复',stopped:'已叫停',running:'生成中',succeeded:'已完成',interrupted:'已中断',empty:'暂无内容'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const badge=s=>`<span class="badge ${['blocked','uncertain','rejected','failed','partial','paused'].includes(s)?'warn':['queued','checking','reading'].includes(s)?'busy':''}">${esc(names[s]||s)}</span>`;
 const empty=(title,info)=>`<div class="empty"><i>${svg('tray')}</i><b>${title}</b>${info}</div>`;
@@ -104,7 +107,7 @@ async function api(path,data={}){
  const v=await r.json();if(!r.ok)throw Error(v.error||'请求未完成');return v;
 }
 const read=f=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(Error('无法读取文件'));reader.readAsDataURL(f)});
-function show(next){page=next;document.querySelectorAll('.screen').forEach(e=>e.hidden=e.id!==page);document.querySelectorAll('nav button').forEach(e=>e.classList.toggle('on',e.dataset.page===page));[$('heading').textContent,$('eyebrow').textContent]=({home:['论文工作台','RESEARCH DESK'],library:['论文库','LIBRARY'],reports:['每日简报','DAILY DIGEST'],models:['模型与 API','MODEL CONNECTION'],wechat:['微信公众号','WECHAT OFFICIAL ACCOUNT'],settings:['自动化设置','AUTOMATION']})[page];window.scrollTo(0,0)}
+function show(next){page=next;document.querySelectorAll('.screen').forEach(e=>e.hidden=e.id!==page);document.querySelectorAll('nav button').forEach(e=>e.classList.toggle('on',e.dataset.page===page));[$('heading').textContent,$('eyebrow').textContent]=({home:['论文工作台','RESEARCH DESK'],library:['论文库','LIBRARY'],reports:['每日简报','DAILY DIGEST'],models:['模型与 API','MODEL CONNECTION'],wechat:['微信公众号','WECHAT OFFICIAL ACCOUNT'],morning:['AI 综合早报','AI MORNING BRIEF'],settings:['自动化设置','AUTOMATION']})[page];window.scrollTo(0,0)}
 function select(k){kind=k;for(const el of document.querySelectorAll('[data-kind]')){el.classList.toggle('on',el.dataset.kind===k);$(el.dataset.kind).hidden=el.dataset.kind!==k}
  $('hint').textContent=({links:'最多 20 篇，自动跳过已读论文',pdf:'上传文件默认不投递到微信',topic:'按最新提交排序，建议使用英文'})[k];form.elements.share.checked=k!=='pdf';}
 const taskChat=typeof setupTaskChat==='function'?setupTaskChat():{sync(){},open(){toast('请在空闲时重启服务以启用任务对话',true)}}, wxCenter=setupWechat(), draftPreview=setupPreview();
@@ -130,7 +133,91 @@ function reportData(){
   sections:[...reportForm.querySelectorAll('input[name="sections"]:checked')].map(x=>x.value),
   sort:reportFields.sort.value,max_articles:Number(reportFields.max_articles.value||0)};
 }
-function init(s){for(const key of ['topic','count','start','cut'])cfg[key].value=s.settings[key];cfg.daily.checked=s.settings.daily;cfg.agree.checked=false;select(kind);loadReportConfig(s.reportConfig)}
+let morningDirty=false;
+function loadMorning(value){
+ const c={...morningDefaults,...(value||{}),sources:{...morningDefaults.sources,...((value||{}).sources||{})}};
+ morningFields.enabled.checked=Boolean(c.enabled);
+ morningFields.schedule.value=c.schedule||morningDefaults.schedule;
+ morningFields.window_hours.value=c.window_hours||morningDefaults.window_hours;
+ morningFields.max_items.value=c.max_items||morningDefaults.max_items;
+ morningFields.delivery.value=c.delivery||morningDefaults.delivery;
+ morningFields.network.value=c.network||morningDefaults.network;
+ morningFields.proxy_url.value=c.proxy_url||morningDefaults.proxy_url;
+ for(const input of morningForm.querySelectorAll('input[name="sources"]'))input.checked=Boolean(c.sources[input.value]);
+ morningFields.custom_rss.value=(c.custom_rss||[]).join('\n');
+ morningFields.wechat_rss.value=(c.wechat_rss||[]).join('\n');
+ morningDirty=false;
+}
+function lines(value){return String(value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
+function morningData(){
+ const sources={};
+ for(const input of morningForm.querySelectorAll('input[name="sources"]'))sources[input.value]=input.checked;
+ return {enabled:morningFields.enabled.checked,schedule:morningFields.schedule.value,
+  window_hours:Number(morningFields.window_hours.value),max_items:Number(morningFields.max_items.value),
+  delivery:morningFields.delivery.value,network:morningFields.network.value||morningDefaults.network,
+  proxy_url:morningFields.proxy_url.value.trim(),sources,custom_rss:lines(morningFields.custom_rss.value),
+  wechat_rss:lines(morningFields.wechat_rss.value),revision:state?.morning?.revision||''};
+}
+function morningHtmlDocument(r){
+ const title=esc(r.title||'AI 综合早报');
+ return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head><body style="margin:0;padding:24px 12px;background:#eef3f9"><div style="max-width:760px;margin:0 auto;background:#fff;box-shadow:0 6px 24px #0b1f3a18;overflow:hidden">${r.html}</div></body></html>`;
+}
+function confirmMorningDraft(path){
+ return window.confirm(path==='morning/resubmit'
+  ?'重新提交本期 AI 综合早报会创建一份新的草稿，不会删除旧草稿，也不会公开发表。是否继续？'
+  :'将当前 AI 综合早报上传到微信公众号草稿箱，不会公开发表。是否继续？');
+}
+async function sendMorningDraft(path,id){
+ const r=await api(path,{id});
+ await refresh(false,true);
+ if(r.state==='uncertain')toast(r.error||'待核对回执',true);
+ else toast(r.draft_id?'已创建微信公众号草稿':r.error||`已安排推送：${names[r.state]||r.state}`,Boolean(r.error&&!r.draft_id));
+ return r;
+}
+function renderMorning(s){
+ const m=s.morning||{}, run=m.latestRun||null, reports=m.reports||[];
+ const status=[];
+ if(m.busy)status.push('<span class="badge busy">生成中</span>');
+ if(m.deliveryBusy)status.push('<span class="badge busy">投递中</span>');
+ if(!m.busy&&!m.deliveryBusy&&run)status.push(badge(run.state));
+ status.push(m.wechatReady?'<span class="badge">公众号可用</span>':'<span class="badge warn">公众号未配置</span>');
+ status.push(m.config?.enabled?`<span class="badge">每天 ${esc(m.config.schedule||'07:00')}</span>`:'<span class="badge">自动生成未开启</span>');
+ $('morning-status').innerHTML=status.join('');
+ let progress='尚未运行。点击“立即生成早报”后，这里会显示当前进度。';
+ if(run){
+  progress=`${run.stage?`[${run.stage}] `:''}${run.message||names[run.state]||run.state||''}`;
+  if(run.model_error)progress+=` · 模型筛选已降级：${run.model_error}`;
+  const sourceErrors=(run.errors||[]).map(x=>x&&typeof x==='object'?[x.source,x.error].filter(Boolean).join('：'):String(x||'')).filter(Boolean);
+  if(sourceErrors.length)progress+=` · 来源提示：${sourceErrors.join('；')}`;
+ }
+ $('morning-progress').textContent=progress;
+ $('morning-progress').classList.toggle('error',Boolean(run&&['failed','interrupted'].includes(run.state)));
+ $('morning-run').disabled=Boolean(m.busy||m.deliveryBusy);
+ $('morning-run').textContent=m.busy?'正在生成…':'立即生成早报';
+ $('morning-latest').disabled=!reports.length;
+ if(!morningDirty)$('morning-config-hint').textContent=m.wechatReady?'保存后只影响后续早报，不会公开发表。':'尚未配置微信公众号；草稿投递会先受阻，早报仍会保存在本地。';
+ const logs=(run?.logs||[]).map(x=>`<div class="morning-log-row"><time>${esc(x.time)}</time><b>${esc(x.stage)}</b><span>${esc(x.message)}</span></div>`).join('');
+ const logHtml=logs||empty('暂无执行日志','点击“立即生成早报”后，这里会实时显示检索、筛选、封面和投递过程。');
+ updateRows('morning-log',logHtml);
+ const logBox=$('morning-log');if(logBox.scrollHeight-logBox.clientHeight<180)logBox.scrollTop=logBox.scrollHeight;
+ const rows=reports.map(r=>{
+  const meta=[r.day,r.count?`${r.count} 条精选`:'',r.model_used?'模型精选':'规则精选',r.created].filter(Boolean).join(' · ');
+  const actions=[`<button type="button" class="text" data-morning-preview="${esc(r.id)}">公众号预览</button>`,`<button type="button" class="text" data-morning-download="${esc(r.id)}">下载 HTML</button>`];
+  const pending=r.state==='uncertain'||r.state==='writing';
+  if(r.draft_id){
+   actions.push(`<button type="button" class="text" data-morning-resubmit="${esc(r.id)}"${r.canResubmit&&!pending?'':' disabled'}>重新提交到草稿箱</button>`);
+  }else if(!pending&&!r.empty){
+   if(r.canRetry)actions.push(`<button type="button" class="text" data-morning-retry="${esc(r.id)}">重试推送</button>`);
+   else if(r.canPush)actions.push(`<button type="button" class="text" data-morning-push="${esc(r.id)}">推送到草稿箱</button>`);
+   else if(m.deliveryBusy)actions.push('<span class="badge busy">投递中</span>');
+   else if(!m.wechatReady)actions.push('<span class="badge warn">请先配置公众号</span>');
+  }
+  const stateBadge=badge(pending?r.state:r.empty?'empty':r.draft_id?'drafted':r.state);
+  return `<div class="job"><div class="row"><div class="info"><b>${esc(r.title)}</b><small>${esc(meta)}</small></div>${stateBadge}<span class="morning-history-actions">${actions.join('')}</span></div>${r.error?`<p class="morning-error">${esc(r.error)}</p>`:''}</div>`;
+ }).join('');
+ updateRows('morning-reports',rows||empty('早报归档为空','首期 AI 综合早报生成后，将在这里显示投递回执。'));
+}
+function init(s){for(const key of ['topic','count','start','cut'])cfg[key].value=s.settings[key];cfg.daily.checked=s.settings.daily;cfg.agree.checked=false;select(kind);loadReportConfig(s.reportConfig);if(!morningDirty)loadMorning(s.morning?.config)}
 function books(list){return list.map(p=>`<div class="row book"><span class="tile">${svg('book')}</span><div class="info"><b>${esc(p.title)}</b><small>${esc([p.year,p.ref].filter(Boolean).join(' · '))}</small></div>${btn('sample',p.slug,'速览')}${btn('note',p.slug,'精读笔记')}</div>`).join('')}
 // Skip identical polls. Match the action as well as the paper when rows change.
 function updateRows(id,html){
@@ -264,6 +351,7 @@ function pendingBriefs(s){
 }
 function render(s){
  if(!reportDirty)loadReportConfig(s.reportConfig);
+ renderMorning(s);
  renderWorkspace(s);
  renderRebuild(s);
  taskChat.sync(s.jobs);
@@ -417,7 +505,7 @@ async function article(slug,readingOrigin){
 $('close').onclick=()=>$('reader').close();
 $('reader').onclose=()=>{issueOrigin?.focus({preventScroll:true});issueOrigin=null};
 async function busy(b,fn){b.disabled=true;try{await fn()}catch(e){toast(e.message,true)}finally{b.disabled=false}}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#reading, #setup, #service-controls, #service-panel, #task-chat, #editions, #edition-reader, #reissue')||b.type==='submit'&&b.form)return;const x=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#reading, #setup, #service-controls, #service-panel, #task-chat, #editions, #edition-reader, #reissue, #morning')||b.type==='submit'&&b.form)return;const x=b.dataset;
  if(b.id==='sidebar-toggle')return;
  if(b.id==='workbench-nav'){setTaskNavOpen(taskNav.hidden);selectedTaskId='';sessionStorage.removeItem('paperdesk-task');return show('home');}
  if(x.projectAction==='rename'){renameProject(x.projectId,b);return}
@@ -470,6 +558,37 @@ reportForm.onsubmit=e=>{e.preventDefault();busy(e.submitter,async()=>{
  await refresh(false,true);$('report-config-hint').textContent='已保存。后续生成内容会使用这套要求，不会改写历史公众号草稿。';toast('报告要求已保存');
 })};
 $('report-reset').onclick=()=>{loadReportConfig(reportDefaults);reportDirty=true;$('report-config-hint').textContent='已恢复默认值，点击“保存报告要求”后才会生效。';};
+morningForm.oninput=morningForm.onchange=()=>{morningDirty=true;$('morning-config-hint').textContent='有未保存的早报配置修改。';};
+morningForm.onsubmit=e=>{e.preventDefault();$('morning-save').click()};
+morningSection.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='morning-run'){
+  if(!state||state.morning?.busy)return;
+  b.disabled=true;
+  (async()=>{try{await api('morning/run',{});await refresh(false,true);toast('已开始生成 AI 综合早报')}catch(err){toast(err.message,true)}finally{b.disabled=Boolean(state?.morning?.busy)}})();
+  return;
+ }
+ if(b.id==='morning-save')return busy(b,async()=>{
+  if(!morningForm.reportValidity())return;
+  const saved=await api('morning/config',morningData());
+  morningDirty=false;state.morning.config=saved.morning;loadMorning(saved.morning);
+  await refresh(false,true);$('morning-config-hint').textContent='已保存。后续早报会使用这套配置。';toast('早报配置已保存');
+ });
+ if(b.id==='morning-latest')return busy(b,()=>draftPreview({morning:true}));
+ if(b.dataset.morningPreview)return busy(b,()=>draftPreview({id:b.dataset.morningPreview,morning:true}));
+ if(b.dataset.morningDownload)return busy(b,async()=>{
+  const r=await api('morning/preview',{id:b.dataset.morningDownload});
+  download(new Blob([morningHtmlDocument(r)],{type:'text/html;charset=utf-8'}),r.filename||`${r.day||'morning'}.html`);
+  toast('早报 HTML 已下载');
+ });
+ const id=b.dataset.morningResubmit||b.dataset.morningRetry||b.dataset.morningPush;
+ if(id){
+  const path=b.dataset.morningResubmit?'morning/resubmit':b.dataset.morningRetry?'morning/retry':'morning/push';
+  if(!confirmMorningDraft(path))return;
+  return busy(b,()=>sendMorningDraft(path,id));
+ }
+});
+
 const modelForm=$('setup'), mf=modelForm.elements;
 let loadedModel=null, modelDirty=false, modelBusy=false;
 function modelMessage(text,error=false){
